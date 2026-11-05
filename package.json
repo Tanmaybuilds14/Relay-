@@ -7,10 +7,12 @@
     "node": ">=20.9.0"
   },
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -p 3001",
     "build": "next build",
-    "start": "next start",
+    "start": "next start -p 3001",
     "lint": "eslint",
+    "infra:up": "docker compose -f docker-compose.dev.yml up -d",
+    "infra:down": "docker compose -f docker-compose.dev.yml down",
     "dev:api": "pnpm --filter @relay/api dev",
     "dev:relay": "pnpm --filter @relay/relay dev",
     "dev:worker": "pnpm --filter @relay/worker dev",
