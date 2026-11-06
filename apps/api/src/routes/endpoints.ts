@@ -167,7 +167,7 @@ endpointsRouter.post("/endpoints/:id/rotate-secret", async (req, res) => {
   const stored = encryptSecret(plaintext);
 
   const updated = await query<{ id: string }>(
-    "UPDATE endpoints SET secret = $3, previous_secret = secret WHERE id = $1 AND producer_id = $2 RETURNING id",
+    "UPDATE endpoints SET secret = $3, previous_secret = secret, previous_secret_set_at = now() WHERE id = $1 AND producer_id = $2 RETURNING id",
     [req.params.id, producer.id, stored],
   );
   if (updated.rows.length === 0) {

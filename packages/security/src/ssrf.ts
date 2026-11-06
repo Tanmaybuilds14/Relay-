@@ -1,4 +1,4 @@
-import type { LookupAddress } from "node:dns";
+import type { LookupAddress, LookupOptions } from "node:dns";
 import { lookup } from "node:dns/promises";
 import { BlockList, isIP } from "node:net";
 import { env } from "@relay/config";
@@ -153,7 +153,7 @@ export async function assertSafeTarget(
 
 export type SafeLookup = (
   hostname: string,
-  options: { family?: number; all?: boolean },
+  options: LookupOptions,
   callback: (
     error: NodeJS.ErrnoException | null,
     address: string | LookupAddress[],
@@ -168,7 +168,11 @@ export function createSafeLookup(options: SsrfOptions = {}): SafeLookup {
     const family =
       lookupOptions.family === 4 || lookupOptions.family === 6
         ? lookupOptions.family
-        : undefined;
+        : lookupOptions.family === "IPv4"
+          ? 4
+          : lookupOptions.family === "IPv6"
+            ? 6
+            : undefined;
 
     lookupAddresses(hostname)
       .then((addresses) => {

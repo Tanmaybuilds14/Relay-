@@ -197,9 +197,12 @@ async function recordAndClassify(
   const code = outcome.statusCode;
   const klass = statusClass(code);
 
+  // `number` stays monotonic per delivery: a replay resets deliveries.attempt but must not
+  // reuse an attempt number, otherwise attempt history is no longer orderable by number.
   await query(
-    "INSERT INTO delivery_attempts (delivery_id, number, status_code, latency_ms, error) VALUES ($1, $2, $3, $4, $5)",
-    [row.delivery_id, attemptNumber, code, outcome.latencyMs, outcome.errorMessage],
+    `INSERT INTO delivery_attempts (delivery_id, number, status_code, latency_ms, error)
+     VALUES ($1, COALESCE((SELECT MAX(number) FROM delivery_attempts WHERE delivery_id = $1), 0) + 1, $2, $3, $4)`,
+    [row.delivery_id, code, outcome.latencyMs, outcome.errorMessage],
   );
 
   deliveryLatency.observe({ status_class: klass }, outcome.latencyMs / 1000);
@@ -219,6 +222,10 @@ async function recordAndClassify(
 
   if (retryable) {
     if (attemptNumber < env.MAX_ATTEMPTS) {
+      await query(
+        "UPDATE deliveries SET attempt = $2, updated_at = now() WHERE id = $1",
+        [row.delivery_id, attemptNumber],
+      );
       await breaker.recordFailure(row.endpoint_id);
       deliveryAttempts.inc({ outcome: "retry", status_class: klass });
       return { action: "retry", attemptNumber };
@@ -252,8 +259,9 @@ async function markDeadForSetupError(
 ): Promise<void> {
   const attemptNumber = row.attempt + 1;
   await query(
-    "INSERT INTO delivery_attempts (delivery_id, number, status_code, latency_ms, error) VALUES ($1, $2, $3, $4, $5)",
-    [row.delivery_id, attemptNumber, null, 0, truncateError(errorMessage)],
+    `INSERT INTO delivery_attempts (delivery_id, number, status_code, latency_ms, error)
+     VALUES ($1, COALESCE((SELECT MAX(number) FROM delivery_attempts WHERE delivery_id = $1), 0) + 1, $2, $3, $4)`,
+    [row.delivery_id, null, 0, truncateError(errorMessage)],
   );
   await query(
     "UPDATE deliveries SET status = 'dead', attempt = $2, updated_at = now() WHERE id = $1",

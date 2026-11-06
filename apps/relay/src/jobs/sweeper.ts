@@ -1,0 +1,45 @@
+import { query } from "@relay/db";
+import { deliveriesQueue, type DeliveryJobData } from "@relay/queue";
+import { createLogger } from "@relay/observability";
+
+const logger = createLogger("relay.sweeper");
+
+/** A pending delivery with no attempt for this long has lost its queue job. */
+export const SWEEP_STALE_SECONDS = 15 * 60;
+export const SWEEP_BATCH = 100;
+
+export async function sweepPendingDeliveries(
+  staleSeconds = SWEEP_STALE_SECONDS,
+): Promise<number> {
+  const stale = await query<{ id: string }>(
+    `SELECT d.id
+       FROM deliveries d
+      WHERE d.status = 'pending'
+        AND d.updated_at < now() - make_interval(secs => $1::double precision)
+        AND NOT EXISTS (
+          SELECT 1 FROM delivery_attempts da
+           WHERE da.delivery_id = d.id
+             AND da.created_at > now() - make_interval(secs => $1::double precision)
+        )
+      ORDER BY d.updated_at
+      LIMIT $2`,
+    [staleSeconds, SWEEP_BATCH],
+  );
+
+  if (stale.rows.length === 0) {
+    return 0;
+  }
+
+  // Stable per-delivery job id: repeated sweeps while a sweep job is still queued
+  // collapse into one job instead of piling up duplicates.
+  await deliveriesQueue.addBulk(
+    stale.rows.map((row) => ({
+      name: "deliver",
+      data: { deliveryId: row.id, v: 1 } satisfies DeliveryJobData,
+      opts: { jobId: `${row.id}:sweep` },
+    })),
+  );
+
+  logger.warn({ count: stale.rows.length }, "re-enqueued stale pending deliveries");
+  return stale.rows.length;
+}

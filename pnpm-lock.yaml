@@ -83,6 +83,59 @@ importers:
         specifier: ^5
         version: 5.9.3
 
+  apps/relay:
+    dependencies:
+      '@relay/config':
+        specifier: workspace:*
+        version: link:../../packages/config
+      '@relay/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@relay/observability':
+        specifier: workspace:*
+        version: link:../../packages/observability
+      '@relay/queue':
+        specifier: workspace:*
+        version: link:../../packages/queue
+    devDependencies:
+      '@types/node':
+        specifier: ^20
+        version: 20.19.43
+      typescript:
+        specifier: ^5
+        version: 5.9.3
+
+  apps/worker:
+    dependencies:
+      '@relay/config':
+        specifier: workspace:*
+        version: link:../../packages/config
+      '@relay/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@relay/observability':
+        specifier: workspace:*
+        version: link:../../packages/observability
+      '@relay/queue':
+        specifier: workspace:*
+        version: link:../../packages/queue
+      '@relay/security':
+        specifier: workspace:*
+        version: link:../../packages/security
+      bullmq:
+        specifier: ^5.0.0
+        version: 5.81.5
+      ioredis:
+        specifier: ^5.4.0
+        version: 5.11.1
+    devDependencies:
+      '@types/node':
+        specifier: ^20
+        version: 20.19.43
+      typescript:
+        specifier: ^5
+        version: 5.9.3
+
   packages/config:
     dependencies:
       dotenv:
