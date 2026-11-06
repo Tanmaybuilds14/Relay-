@@ -1,0 +1,137 @@
+name: relay-prod
+
+x-app-env: &app-env
+  DATABASE_URL: ${DATABASE_URL:?set DATABASE_URL}
+  REDIS_URL: ${REDIS_URL:?set REDIS_URL}
+  API_KEY_PEPPER: ${API_KEY_PEPPER:?set API_KEY_PEPPER}
+  SECRETS_ENCRYPTION_KEY: ${SECRETS_ENCRYPTION_KEY:?set SECRETS_ENCRYPTION_KEY}
+  ALLOW_PRIVATE_TARGETS: ${ALLOW_PRIVATE_TARGETS:-false}
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+
+x-app-build: &app-build
+  context: ..
+  dockerfile: docker/Dockerfile
+
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-relay}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-relay}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-relay} -d ${POSTGRES_DB:-relay}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    build:
+      <<: *app-build
+      target: runtime
+      args:
+        APP: api
+    command: ["sh", "-c", "pnpm --filter @relay/db migrate"]
+    environment: *app-env
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    build:
+      <<: *app-build
+      target: runtime
+      args:
+        APP: api
+    restart: unless-stopped
+    environment:
+      <<: *app-env
+      API_PORT: 3000
+      API_METRICS_PORT: 9100
+      RATE_LIMIT_PER_MIN: ${RATE_LIMIT_PER_MIN:-600}
+    ports:
+      - "${API_PORT:-3000}:3000"
+      - "127.0.0.1:9100:9100"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  relay:
+    build:
+      <<: *app-build
+      target: runtime
+      args:
+        APP: relay
+    restart: unless-stopped
+    environment:
+      <<: *app-env
+      RELAY_POLL_MS: ${RELAY_POLL_MS:-250}
+      RELAY_BATCH: ${RELAY_BATCH:-100}
+      RELAY_METRICS_PORT: 9101
+    ports:
+      - "127.0.0.1:9101:9101"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  worker:
+    build:
+      <<: *app-build
+      target: runtime
+      args:
+        APP: worker
+    restart: unless-stopped
+    environment:
+      <<: *app-env
+      WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-20}
+      PER_ENDPOINT_CONCURRENCY: ${PER_ENDPOINT_CONCURRENCY:-5}
+      WORKER_METRICS_PORT: 9102
+    ports:
+      - "127.0.0.1:9102:9102"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  dashboard:
+    build:
+      <<: *app-build
+      target: dashboard
+    restart: unless-stopped
+    environment:
+      <<: *app-env
+      RELAY_API_URL: http://api:3000
+      FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:-}
+      NEXT_PUBLIC_FIREBASE_API_KEY: ${NEXT_PUBLIC_FIREBASE_API_KEY:-}
+      NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN:-}
+      NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${NEXT_PUBLIC_FIREBASE_PROJECT_ID:-}
+      NEXT_PUBLIC_FIREBASE_APP_ID: ${NEXT_PUBLIC_FIREBASE_APP_ID:-}
+    ports:
+      - "${DASHBOARD_PORT:-3001}:3001"
+    depends_on:
+      api:
+        condition: service_started
+
+volumes:
+  pgdata:
+  redisdata:

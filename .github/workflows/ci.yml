@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: relay
+          POSTGRES_PASSWORD: relay
+          POSTGRES_DB: relay
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U relay -d relay"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    env:
+      DATABASE_URL: postgresql://relay:relay@localhost:5432/relay
+      REDIS_URL: redis://localhost:6379
+      API_KEY_PEPPER: ci-pepper-not-a-real-secret-0000000000
+      SECRETS_ENCRYPTION_KEY: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+      ALLOW_PRIVATE_TARGETS: "true"
+      RELAY_API_URL: http://127.0.0.1:3000
+      API_PORT: "3000"
+      API_METRICS_PORT: "9100"
+      RELAY_METRICS_PORT: "9101"
+      WORKER_METRICS_PORT: "9102"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm -r --if-present build
+
+      - name: Migrate
+        run: pnpm --filter @relay/db migrate
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Unit and integration tests
+        run: |
+          pnpm --filter @relay/api test
+          pnpm --filter @relay/relay test
+          pnpm --filter @relay/worker test
+          pnpm test
+
+      - name: End-to-end pipeline
+        run: pnpm test:e2e
+
+      - name: Next.js build
+        run: pnpm build
