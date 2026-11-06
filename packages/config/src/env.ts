@@ -37,6 +37,15 @@ export const envSchema = z.object({
       "must be a redis:// or rediss:// URL",
     ),
 
+  MIGRATION_DATABASE_URL: z
+    .string()
+    .refine(
+      (value) =>
+        value.startsWith("postgresql://") || value.startsWith("postgres://"),
+      "must be a postgresql:// connection string",
+    )
+    .optional(),
+
   API_PORT: port.default(3000),
   API_KEY_PEPPER: z.string().min(32, "must be at least 32 characters"),
   SECRETS_ENCRYPTION_KEY: z

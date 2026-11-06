@@ -4,3 +4,14 @@ export {
   generateEndpointSecret,
   getEncryptionKeyId,
 } from "./secrets.js";
+
+export {
+  assertPublicAddress,
+  assertSafeTarget,
+  createSafeLookup,
+  isBlockedAddress,
+  parseTarget,
+  SsrfError,
+  type SafeLookup,
+  type SsrfOptions,
+} from "./ssrf.js";
