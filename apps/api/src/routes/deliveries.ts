@@ -61,8 +61,10 @@ function isUuid(value: string): boolean {
   );
 }
 
+// BullMQ rejects ":" in custom job ids unless it splits into exactly three parts,
+// so replay ids stay colon-free.
 function replaySuffix(): string {
-  return `${Date.now()}:${randomBytes(4).toString("hex")}`;
+  return `${Date.now()}-${randomBytes(4).toString("hex")}`;
 }
 
 export const deliveriesRouter: Router = Router();
@@ -178,7 +180,7 @@ deliveriesRouter.post("/deliveries/:id/replay", async (req, res) => {
   await deliveriesQueue.add(
     "deliver",
     { deliveryId: id, v: 1 } satisfies DeliveryJobData,
-    { jobId: `${id}:replay:${replaySuffix()}` },
+    { jobId: `${id}-replay-${replaySuffix()}` },
   );
 
   res.status(202).json({ id, status: "pending" });

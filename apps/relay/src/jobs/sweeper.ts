@@ -30,13 +30,13 @@ export async function sweepPendingDeliveries(
     return 0;
   }
 
-  // Stable per-delivery job id: repeated sweeps while a sweep job is still queued
-  // collapse into one job instead of piling up duplicates.
+  // Stable per-delivery job id (colon-free: BullMQ rejects most ":" ids) so repeated
+  // sweeps while a sweep job is still queued collapse instead of piling up duplicates.
   await deliveriesQueue.addBulk(
     stale.rows.map((row) => ({
       name: "deliver",
       data: { deliveryId: row.id, v: 1 } satisfies DeliveryJobData,
-      opts: { jobId: `${row.id}:sweep` },
+      opts: { jobId: `${row.id}-sweep` },
     })),
   );
 

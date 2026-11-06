@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: true,
+  // The auth seam reads the producer mapping through the shared pg pool.
+  serverExternalPackages: ["pg"],
   turbopack: {
     rules: {
       "*.css": {

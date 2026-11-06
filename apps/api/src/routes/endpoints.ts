@@ -198,7 +198,7 @@ endpointsRouter.post("/endpoints/:id/replay-dead", async (req, res) => {
       reset.rows.map((row) => ({
         name: "deliver",
         data: { deliveryId: row.id, v: 1 } satisfies DeliveryJobData,
-        opts: { jobId: `${row.id}:replay:${replaySuffix()}` },
+        opts: { jobId: `${row.id}-replay-${replaySuffix()}` },
       })),
     );
   }
@@ -206,6 +206,8 @@ endpointsRouter.post("/endpoints/:id/replay-dead", async (req, res) => {
   res.status(202).json({ replayed: reset.rows.length });
 });
 
+// BullMQ rejects ":" in custom job ids unless it splits into exactly three parts,
+// so replay ids stay colon-free.
 function replaySuffix(): string {
-  return `${Date.now()}:${randomBytes(4).toString("hex")}`;
+  return `${Date.now()}-${randomBytes(4).toString("hex")}`;
 }

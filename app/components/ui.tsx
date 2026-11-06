@@ -157,22 +157,37 @@ export function Skeleton({ rows = 5 }: { rows?: number }) {
 export function AuthSetupPanel({
   state,
 }: {
-  state: Extract<AuthState, { kind: "unconfigured" }>;
+  state: Extract<AuthState, { kind: "unconfigured" | "unmapped" }>;
 }) {
+  const title =
+    state.kind === "unmapped"
+      ? "Firebase user is not linked to a producer"
+      : "Dashboard auth is not configured";
+
   return (
-    <Card title="Dashboard auth is not configured">
+    <Card title={title}>
       <div className="space-y-4 px-5 py-5 text-sm leading-relaxed text-muted">
         <p>{state.reason}</p>
-        <div className="rounded-xl border border-line bg-raised px-4 py-3 font-mono text-xs text-ink">
-          <p>RELAY_API_URL=http://127.0.0.1:3000</p>
-          <p>RELAY_API_KEY=rk_live_…</p>
-          <p className="text-muted">
-            # local only: {state.firebaseConfigured ? "unset (Firebase detected)" : "allowed in development"}
-          </p>
-        </div>
+        {state.kind === "unmapped" ? (
+          <div className="rounded-xl border border-line bg-raised px-4 py-3 font-mono text-xs text-ink">
+            <p>pnpm --filter @relay/api link-user -- \\</p>
+            <p>&nbsp;&nbsp;--uid {state.operator.uid} --producer &lt;producer-uuid&gt;</p>
+          </div>
+        ) : (
+          <div className="rounded-xl border border-line bg-raised px-4 py-3 font-mono text-xs text-ink">
+            <p>FIREBASE_PROJECT_ID=your-firebase-project</p>
+            <p>NEXT_PUBLIC_FIREBASE_API_KEY=…</p>
+            <p>NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=your-project.firebaseapp.com</p>
+            <p>NEXT_PUBLIC_FIREBASE_APP_ID=…</p>
+            <p className="text-muted">
+              # local only: RELAY_API_KEY + RELAY_DASHBOARD_DEV_AUTH=true
+            </p>
+          </div>
+        )}
         <p>
-          The key stays on the server: the dashboard calls the Relay API with it and
-          never sends it to the browser. Firebase Auth plugs into the same seam — see{" "}
+          Producer keys stay on the server: with Firebase enabled the dashboard verifies
+          the ID token, maps your uid to a producer and calls the Relay API with that
+          producer&apos;s key. See{" "}
           <span className="font-mono text-ink">lib/auth.ts</span> and{" "}
           <span className="font-mono text-ink">lib/firebase.ts</span>.
         </p>

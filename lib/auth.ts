@@ -1,14 +1,32 @@
-import { firebaseConfigured } from "./firebase";
+import "server-only";
+import {
+  operatorFromIdentity,
+  resolveProducerForUser,
+  type Operator,
+} from "./auth-core.ts";
+import {
+  FirebaseTokenError,
+  firebaseConfigured,
+  verifyFirebaseIdToken,
+} from "./firebase.ts";
+import { getSessionToken } from "./session.ts";
 
-export interface Operator {
-  uid: string;
-  email: string | null;
-  mode: "local-dev" | "firebase";
-}
+export type { Operator } from "./auth-core.ts";
 
 export type AuthState =
   | { kind: "ready"; operator: Operator; apiKey: string }
-  | { kind: "unconfigured"; reason: string; firebaseConfigured: boolean };
+  | { kind: "anonymous"; reason: string }
+  | {
+      kind: "unmapped";
+      operator: Operator;
+      reason: string;
+      firebaseConfigured: true;
+    }
+  | {
+      kind: "unconfigured";
+      reason: string;
+      firebaseConfigured: boolean;
+    };
 
 const devAuthEnabled =
   process.env.NODE_ENV !== "production" ||
@@ -17,19 +35,48 @@ const devAuthEnabled =
 /**
  * Resolves the operator for the current request.
  *
- * Producer mapping today: the dashboard uses the producer API key from RELAY_API_KEY,
- * so the API scopes every read and write to that producer. When Firebase Auth is wired
- * up, this function becomes: verify the ID token, map `uid` to a producer, and return
- * that producer's API key instead of the shared development key.
+ * With FIREBASE_PROJECT_ID set, the HttpOnly session cookie is verified as a Firebase
+ * ID token and `uid` is mapped to a producer in `producer_users`; the dashboard then
+ * calls the API with that producer's key, server-side only.
+ *
+ * Without Firebase (and outside production, or with RELAY_DASHBOARD_DEV_AUTH=true),
+ * the dashboard runs as a single local development operator using RELAY_API_KEY.
  */
-export function getAuthState(): AuthState {
+export async function getAuthState(): Promise<AuthState> {
   if (firebaseConfigured()) {
-    return {
-      kind: "unconfigured",
-      firebaseConfigured: true,
-      reason:
-        "Firebase credentials are set, but ID token verification is not wired up yet. Implement it in lib/firebase.ts and return the mapped producer API key from lib/auth.ts.",
-    };
+    const token = await getSessionToken();
+    if (!token) {
+      return {
+        kind: "anonymous",
+        reason: "Sign in with Firebase to open the dashboard.",
+      };
+    }
+
+    let identity;
+    try {
+      identity = await verifyFirebaseIdToken(token);
+    } catch (error) {
+      if (error instanceof FirebaseTokenError) {
+        return {
+          kind: "anonymous",
+          reason: `Session is no longer valid (${error.message}). Sign in again.`,
+        };
+      }
+      throw error;
+    }
+
+    const operator = operatorFromIdentity(identity);
+    const mapped = await resolveProducerForUser(identity.uid);
+    if (!mapped) {
+      return {
+        kind: "unmapped",
+        firebaseConfigured: true,
+        operator,
+        reason: `Firebase user ${identity.uid} is not linked to a producer.`,
+      };
+    }
+
+    return { kind: "ready", operator, apiKey: mapped.apiKey };
   }
 
   const apiKey = process.env.RELAY_API_KEY;
@@ -45,6 +92,6 @@ export function getAuthState(): AuthState {
     kind: "unconfigured",
     firebaseConfigured: false,
     reason:
-      "Set RELAY_API_KEY (and RELAY_API_URL if the API is not on http://127.0.0.1:3000) in .env for local use, or configure Firebase Auth.",
+      "Firebase Auth is not configured and the local development operator is unavailable. Set FIREBASE_PROJECT_ID (plus the NEXT_PUBLIC_FIREBASE_* client config) or, for local use, RELAY_API_KEY and RELAY_DASHBOARD_DEV_AUTH=true.",
   };
 }

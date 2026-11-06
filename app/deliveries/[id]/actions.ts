@@ -21,12 +21,13 @@ export async function replayDeliveryAction(
   if (!UUID_PATTERN.test(id)) {
     return { ok: false, message: "Invalid delivery id." };
   }
-  if (getAuthState().kind !== "ready") {
+  const auth = await getAuthState();
+  if (auth.kind !== "ready") {
     return { ok: false, message: "Dashboard auth is not configured." };
   }
 
   try {
-    await replayDelivery(id);
+    await replayDelivery(auth.apiKey, id);
     refresh();
     return { ok: true, message: "Replay queued." };
   } catch (error) {

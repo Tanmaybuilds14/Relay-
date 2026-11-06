@@ -9,6 +9,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "start": "node dist/index.js",
     "seed": "node dist/scripts/seed.js",
+    "link-user": "node dist/scripts/linkUser.js",
     "test": "tsc -p tsconfig.json && node --test dist/test/events.test.js"
   },
   "dependencies": {

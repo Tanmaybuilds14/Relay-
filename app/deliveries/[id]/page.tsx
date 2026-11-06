@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -38,7 +39,10 @@ async function DeliveryDetail({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const auth = getAuthState();
+  const auth = await getAuthState();
+  if (auth.kind === "anonymous") {
+    redirect("/sign-in");
+  }
   if (auth.kind !== "ready") {
     return <AuthSetupPanel state={auth} />;
   }
@@ -47,7 +51,7 @@ async function DeliveryDetail({
 
   let detail: DeliveryDetailData;
   try {
-    detail = await getDelivery(id);
+    detail = await getDelivery(auth.apiKey, id);
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) {
       notFound();

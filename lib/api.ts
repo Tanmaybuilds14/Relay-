@@ -60,19 +60,22 @@ export interface DeliveryListParams {
   limit?: number;
 }
 
-function apiKey(): string {
-  const key = process.env.RELAY_API_KEY;
-  if (!key) {
+function requireApiKey(apiKey: string): string {
+  if (!apiKey) {
     throw new ApiError(
       0,
-      "RELAY_API_KEY is not configured, so the dashboard cannot call the Relay API.",
+      "No producer API key is available for this dashboard session.",
     );
   }
-  return key;
+  return apiKey;
 }
 
-async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const key = apiKey();
+async function apiFetch<T>(
+  apiKey: string,
+  path: string,
+  init: RequestInit = {},
+): Promise<T> {
+  const key = requireApiKey(apiKey);
 
   let response: Response;
   try {
@@ -116,12 +119,13 @@ async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   return body as T;
 }
 
-export async function listEndpoints(): Promise<Endpoint[]> {
-  const body = await apiFetch<{ endpoints: Endpoint[] }>("/endpoints");
+export async function listEndpoints(apiKey: string): Promise<Endpoint[]> {
+  const body = await apiFetch<{ endpoints: Endpoint[] }>(apiKey, "/endpoints");
   return body.endpoints;
 }
 
 export async function listDeliveries(
+  apiKey: string,
   params: DeliveryListParams = {},
 ): Promise<Delivery[]> {
   const query = new URLSearchParams();
@@ -132,19 +136,28 @@ export async function listDeliveries(
 
   const suffix = query.size > 0 ? `?${query.toString()}` : "";
   const body = await apiFetch<{ deliveries: Delivery[] }>(
+    apiKey,
     `/deliveries${suffix}`,
   );
   return body.deliveries;
 }
 
-export async function getDelivery(id: string): Promise<DeliveryDetail> {
-  return apiFetch<DeliveryDetail>(`/deliveries/${encodeURIComponent(id)}`);
+export async function getDelivery(
+  apiKey: string,
+  id: string,
+): Promise<DeliveryDetail> {
+  return apiFetch<DeliveryDetail>(
+    apiKey,
+    `/deliveries/${encodeURIComponent(id)}`,
+  );
 }
 
 export async function replayDelivery(
+  apiKey: string,
   id: string,
 ): Promise<{ id: string; status: string }> {
   return apiFetch<{ id: string; status: string }>(
+    apiKey,
     `/deliveries/${encodeURIComponent(id)}/replay`,
     { method: "POST" },
   );

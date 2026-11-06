@@ -225,7 +225,7 @@ async function runE2eFlow(): Promise<void> {
   await deliveriesQueue.add(
     "deliver",
     { deliveryId, v: 1 },
-    { jobId: `${deliveryId}:replay:${Date.now()}` },
+    { jobId: `${deliveryId}-replay-${Date.now()}` },
   );
 
   const okRow = await pollUntil("delivery becomes succeeded on replay", async () => {

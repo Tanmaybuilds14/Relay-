@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import { ApiError, listEndpoints, type Endpoint } from "@/lib/api";
 import { getAuthState } from "@/lib/auth";
 import {
@@ -28,14 +29,17 @@ export default function EndpointsPage() {
 }
 
 async function EndpointsList() {
-  const auth = getAuthState();
+  const auth = await getAuthState();
+  if (auth.kind === "anonymous") {
+    redirect("/sign-in");
+  }
   if (auth.kind !== "ready") {
     return <AuthSetupPanel state={auth} />;
   }
 
   let endpoints: Endpoint[];
   try {
-    endpoints = await listEndpoints();
+    endpoints = await listEndpoints(auth.apiKey);
   } catch (error) {
     return (
       <ApiErrorPanel

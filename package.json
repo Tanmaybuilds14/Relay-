@@ -23,6 +23,10 @@
     "typecheck": "pnpm typecheck:web && pnpm typecheck:apps"
   },
   "dependencies": {
+    "@relay/db": "workspace:^",
+    "@relay/security": "workspace:^",
+    "firebase": "^13.2.0",
+    "jose": "^6.2.15",
     "next": "16.4.4",
     "react": "19.3.0",
     "react-dom": "19.3.0"

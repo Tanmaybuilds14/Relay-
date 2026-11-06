@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import {
   ApiError,
   listDeliveries,
@@ -9,6 +10,7 @@ import {
 } from "@/lib/api";
 import { getAuthState } from "@/lib/auth";
 import { DeliveryTable } from "./components/delivery-table";
+import { SignOutButton } from "./components/sign-out-button";
 import {
   ActiveBadge,
   ApiErrorPanel,
@@ -37,7 +39,10 @@ export default function OverviewPage() {
 }
 
 async function Overview() {
-  const auth = getAuthState();
+  const auth = await getAuthState();
+  if (auth.kind === "anonymous") {
+    redirect("/sign-in");
+  }
   if (auth.kind !== "ready") {
     return <AuthSetupPanel state={auth} />;
   }
@@ -46,8 +51,8 @@ async function Overview() {
   let deliveries: Delivery[];
   try {
     [endpoints, deliveries] = await Promise.all([
-      listEndpoints(),
-      listDeliveries({ limit: 100 }),
+      listEndpoints(auth.apiKey),
+      listDeliveries(auth.apiKey, { limit: 100 }),
     ]);
   } catch (error) {
     return (
@@ -153,12 +158,15 @@ async function Overview() {
         </Card>
       </div>
 
-      <p className="text-xs text-muted">
-        Session: {auth.operator.mode === "local-dev" ? "local development key" : "Firebase"}
-        {" · "}
-        producer scoped by the dashboard API key. Counts cover the 100 most recently
-        updated deliveries.
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-xs text-muted">
+          Session: {auth.operator.mode === "local-dev" ? "local development key" : (auth.operator.email ?? auth.operator.uid)}
+          {" · "}
+          producer scoped by the dashboard session. Counts cover the 100 most recently
+          updated deliveries.
+        </p>
+        {auth.operator.mode === "firebase" ? <SignOutButton /> : null}
+      </div>
     </div>
   );
 }

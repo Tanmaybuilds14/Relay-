@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import {
   ApiError,
@@ -56,7 +57,10 @@ async function DeliveriesList({
 }: {
   searchParams: Promise<{ status?: string | string[] }>;
 }) {
-  const auth = getAuthState();
+  const auth = await getAuthState();
+  if (auth.kind === "anonymous") {
+    redirect("/sign-in");
+  }
   if (auth.kind !== "ready") {
     return <AuthSetupPanel state={auth} />;
   }
@@ -65,7 +69,7 @@ async function DeliveriesList({
 
   let deliveries: Delivery[];
   try {
-    deliveries = await listDeliveries({ status, limit: 100 });
+    deliveries = await listDeliveries(auth.apiKey, { status, limit: 100 });
   } catch (error) {
     return (
       <ApiErrorPanel
