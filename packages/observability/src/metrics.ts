@@ -37,6 +37,12 @@ export const queueWaiting = new Gauge({
   registers: [registry],
 });
 
+export const queueActive = new Gauge({
+  name: "relay_queue_active",
+  help: "Deliveries currently being processed by workers",
+  registers: [registry],
+});
+
 export const queueDelayed = new Gauge({
   name: "relay_queue_delayed",
   help: "Deliveries scheduled for retry",

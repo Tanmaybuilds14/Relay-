@@ -1,10 +1,11 @@
 import { Redis } from "ioredis";
 import { Queue } from "bullmq";
+import { env } from "@relay/config";
 import { redisOptions } from "./redis.js";
 
 export const deliveriesQueueName = "deliveries";
 
-export const MAX_ATTEMPTS = 8;
+export const MAX_ATTEMPTS = env.MAX_ATTEMPTS;
 
 export interface DeliveryJobData {
   deliveryId: string;
@@ -21,5 +22,4 @@ export const deliveriesQueue = new Queue<DeliveryJobData>(deliveriesQueueName, {
     attempts: MAX_ATTEMPTS,
     removeOnComplete: { age: 24 * 60 * 60 },
     removeOnFail: false,
-  },
-});
+  },});
