@@ -35,3 +35,6 @@ next-env.d.ts
 
 # local docs
 DOCS/*
+
+# receiver runtime data (received.jsonl etc.)
+tools/receiver/data/

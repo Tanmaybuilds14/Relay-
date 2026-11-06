@@ -17,6 +17,7 @@
     "dev:relay": "pnpm --filter @relay/relay dev",
     "dev:worker": "pnpm --filter @relay/worker dev",
     "dev:receiver": "pnpm --filter @relay/receiver dev",
+    "receiver": "node tools/receiver/dist/index.js",
     "typecheck:web": "tsc --noEmit",
     "typecheck:apps": "pnpm -r --if-present typecheck",
     "typecheck": "pnpm typecheck:web && pnpm typecheck:apps"
