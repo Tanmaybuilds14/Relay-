@@ -1,11 +1,31 @@
 import { existsSync } from "fs";
-import { fileURLToPath } from "url";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import dotenv from "dotenv";
 import { z } from "zod";
 
-const envFile = fileURLToPath(new URL("../../../.env", import.meta.url));
-if (existsSync(envFile)) {
-  dotenv.config({ path: envFile })
+function envFileCandidates(): string[] {
+  const candidates: string[] = [];
+  try {
+    candidates.push(fileURLToPath(new URL("../../../.env", import.meta.url)));
+  } catch {
+    // Bundled server code (for example the Next dashboard) can hand
+    // fileURLToPath a URL instance from another realm. The cwd-relative
+    // candidates below cover the repo root and each workspace package.
+  }
+  candidates.push(
+    path.resolve(process.cwd(), ".env"),
+    path.resolve(process.cwd(), "../../.env"),
+    path.resolve(process.cwd(), "../.env"),
+  );
+  return [...new Set(candidates)];
+}
+
+for (const candidate of envFileCandidates()) {
+  if (existsSync(candidate)) {
+    dotenv.config({ path: candidate });
+    break;
+  }
 }
 
 const port = z.coerce.number().int().min(1).max(65535);

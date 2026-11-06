@@ -65,7 +65,7 @@ export function MarketingFooter() {
 
       <div className="border-t border-border/70">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-5 py-5 text-[10px] text-muted-foreground sm:px-8">
-          <p>© {new Date().getFullYear()} Relay. Built for builders.</p>
+          <p>© 2026 Relay. Built for builders.</p>
           <p className="font-mono">AT-LEAST-ONCE · HMAC-SHA256 · SSRF-GUARDED</p>
         </div>
       </div>

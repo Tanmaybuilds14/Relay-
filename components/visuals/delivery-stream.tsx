@@ -127,7 +127,9 @@ export function DeliveryStream() {
         {ROWS.map((row, index) => {
           const style = STYLES[row.state];
           const Icon = style.icon;
-          const isActive = index === active && !reduce;
+          // Structural state must match the server render; reduced motion only
+          // disables the interval, not whether the marker exists.
+          const isActive = index === active;
           return (
             <motion.div
               key={row.event}

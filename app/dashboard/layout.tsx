@@ -30,7 +30,16 @@ async function DashboardFrame({ children }: { children: React.ReactNode }) {
 
   const workspace = await getWorkspace();
   if (!workspace) {
-    return <AuthGate state={auth} />;
+    return (
+      <AuthGate
+        state={{
+          kind: "unconfigured",
+          reason:
+            "This session is verified, but no producer workspace could be resolved. Sign in again or check the producer mapping.",
+          firebaseConfigured: auth.operator.mode === "firebase",
+        }}
+      />
+    );
   }
 
   return (

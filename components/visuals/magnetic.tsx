@@ -21,7 +21,7 @@ export function Magnetic({
   return (
     <motion.div
       className={className}
-      style={reduce ? undefined : { x: springX, y: springY }}
+      style={{ x: springX, y: springY }}
       onPointerMove={(event) => {
         if (reduce) return;
         const rect = event.currentTarget.getBoundingClientRect();

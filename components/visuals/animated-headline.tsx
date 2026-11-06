@@ -39,7 +39,9 @@ export function AnimatedHeadline({
       ease: "outExpo",
     });
 
-    return () => animation.pause();
+    return () => {
+      animation.pause();
+    };
   }, [reduce]);
 
   return (

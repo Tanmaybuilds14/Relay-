@@ -51,7 +51,16 @@ async function Settings() {
 
   const workspace = await getWorkspace();
   if (!workspace) {
-    return <AuthGate state={auth} />;
+    return (
+      <AuthGate
+        state={{
+          kind: "unconfigured",
+          reason:
+            "This session is verified, but no producer workspace could be resolved. Sign in again or check the producer mapping.",
+          firebaseConfigured: auth.operator.mode === "firebase",
+        }}
+      />
+    );
   }
 
   const apiBase = process.env.RELAY_API_URL ?? "http://127.0.0.1:3000";

@@ -20,11 +20,7 @@ export function TiltCard({
   return (
     <motion.div
       className={cn("[transform-style:preserve-3d]", className)}
-      style={
-        reduce
-          ? undefined
-          : { rotateX: springX, rotateY: springY, transformPerspective: 1400 }
-      }
+      style={{ rotateX: springX, rotateY: springY, transformPerspective: 1400 }}
       onPointerMove={(event) => {
         if (reduce) return;
         const rect = event.currentTarget.getBoundingClientRect();

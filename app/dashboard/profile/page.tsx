@@ -5,7 +5,7 @@ import { BookOpen, KeyRound, ShieldCheck, UserRound } from "lucide-react";
 import { getAuthState } from "@/lib/auth";
 import { getWorkspace } from "@/lib/workspace";
 import { getMetrics, type MetricsResponse } from "@/lib/api";
-import { formatDate, formatDateTime } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 import { AuthGate } from "@/components/dashboard/auth-gate";
 import { ProfileForm } from "@/components/dashboard/profile-form";
 import { SignOutButton } from "@/components/dashboard/sign-out-button";
@@ -54,7 +54,16 @@ async function Profile() {
 
   const workspace = await getWorkspace();
   if (!workspace) {
-    return <AuthGate state={auth} />;
+    return (
+      <AuthGate
+        state={{
+          kind: "unconfigured",
+          reason:
+            "This session is verified, but no producer workspace could be resolved. Sign in again or check the producer mapping.",
+          firebaseConfigured: auth.operator.mode === "firebase",
+        }}
+      />
+    );
   }
 
   let metrics: MetricsResponse | null = null;
@@ -201,10 +210,8 @@ async function Profile() {
           </CardHeader>
           <CardContent className="space-y-2 text-[10px] text-muted-foreground">
             <p>
-              Last profile refresh:{" "}
-              <span className="font-mono text-foreground">
-                {formatDateTime(new Date())}
-              </span>
+              Profile changes apply immediately and stay scoped to this
+              producer.
             </p>
             <p>
               Signing out clears the session cookie. The producer key remains

@@ -32,6 +32,9 @@ importers:
       '@relay/db':
         specifier: workspace:^
         version: link:packages/db
+      '@relay/queue':
+        specifier: workspace:^
+        version: link:packages/queue
       '@relay/security':
         specifier: workspace:^
         version: link:packages/security
