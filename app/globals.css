@@ -1,27 +1,265 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
 @theme inline {
-  --color-canvas: #070a0f;
-  --color-surface: #0c1219;
-  --color-raised: #111a24;
-  --color-line: #1d2733;
-  --color-ink: #e7eef7;
-  --color-muted: #8fa0b3;
-  --color-brand: #5eead4;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-instrument-serif);
+
+  /* Legacy aliases kept while the older pages are migrated. */
+  --color-canvas: var(--background);
+  --color-surface: var(--card);
+  --color-raised: var(--muted);
+  --color-line: var(--border);
+  --color-ink: var(--foreground);
+  --color-brand: var(--primary);
+}
+
+/* Darkmatter — 21st.dev/serafimcloud (dark), extended with semantic + chart tokens. */
+:root {
+  color-scheme: dark;
+  --radius: 0.75rem;
+
+  --background: #121113;
+  --foreground: #c9c6c3;
+  --card: #161517;
+  --card-foreground: #e2dfdb;
+  --popover: #1a191b;
+  --popover-foreground: #f0ede9;
+  --primary: #e78a53;
+  --primary-foreground: #16110d;
+  --secondary: #5f8787;
+  --secondary-foreground: #eaf3f3;
+  --muted: #1c1b1d;
+  --muted-foreground: #918d88;
+  --accent: #262426;
+  --accent-foreground: #f2efeb;
+  --destructive: #d3615a;
+  --border: #262426;
+  --input: #2c2a2d;
+  --ring: #e78a53;
+
+  --success: #73b08a;
+  --warning: #d9b36c;
+  --info: #6f9fc4;
+
+  --chart-1: #e78a53;
+  --chart-2: #5f8787;
+  --chart-3: #d9b36c;
+  --chart-4: #8f7b63;
+  --chart-5: #6f9fc4;
+}
+
+* {
+  border-color: var(--border);
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 html,
 body {
-  background: var(--color-canvas);
-  color: var(--color-ink);
+  background: var(--background);
+  color: var(--foreground);
 }
 
 body {
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 ::selection {
-  background: rgb(94 234 212 / 0.25);
+  background: rgb(231 138 83 / 0.28);
+  color: #fff7f0;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+::-webkit-scrollbar-thumb {
+  background: #302d2f;
+  border-radius: 999px;
+  border: 2px solid var(--background);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #423d3f;
+}
+
+/* ---------- shared visual utilities ---------- */
+
+.bg-grid {
+  background-image:
+    linear-gradient(to right, rgb(231 138 83 / 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(231 138 83 / 0.055) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+.bg-dots {
+  background-image: radial-gradient(rgb(201 198 195 / 0.12) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.mask-fade-b {
+  mask-image: linear-gradient(to bottom, black 55%, transparent 100%);
+}
+
+.mask-fade-x {
+  mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
+}
+
+.mask-fade-t {
+  mask-image: linear-gradient(to top, black 40%, transparent 100%);
+}
+
+.text-gradient-warm {
+  background: linear-gradient(100deg, #f4e7db 0%, #e78a53 45%, #d9b36c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.glow-primary {
+  box-shadow:
+    0 0 0 1px rgb(231 138 83 / 0.18),
+    0 18px 60px -24px rgb(231 138 83 / 0.55);
+}
+
+.ring-hairline {
+  box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.04);
+}
+
+.glass {
+  background: rgb(22 21 23 / 0.72);
+  backdrop-filter: blur(14px) saturate(120%);
+}
+
+.noise::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- motion ---------- */
+
+@keyframes aurora-a {
+  0%,
+  100% {
+    transform: translate3d(-6%, -4%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(8%, 6%, 0) scale(1.14);
+  }
+}
+
+@keyframes aurora-b {
+  0%,
+  100% {
+    transform: translate3d(5%, 4%, 0) scale(1.08);
+  }
+  50% {
+    transform: translate3d(-7%, -6%, 0) scale(0.94);
+  }
+}
+
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.animate-aurora-a {
+  animation: aurora-a 16s ease-in-out infinite;
+}
+.animate-aurora-b {
+  animation: aurora-b 20s ease-in-out infinite;
+}
+.animate-float-slow {
+  animation: float-slow 7s ease-in-out infinite;
+}
+.animate-shimmer {
+  background-size: 200% 100%;
+  animation: shimmer 4s linear infinite;
+}
+.animate-pulse-ring {
+  animation: pulse-ring 2.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-aurora-a,
+  .animate-aurora-b,
+  .animate-float-slow,
+  .animate-shimmer,
+  .animate-pulse-ring {
+    animation: none !important;
+  }
 }

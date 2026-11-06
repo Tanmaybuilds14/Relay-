@@ -8,6 +8,7 @@ import { createRateLimiter, type RateLimiter } from "./middleware/rateLimit.js";
 import { eventsRouter } from "./routes/events.js";
 import { endpointsRouter } from "./routes/endpoints.js";
 import { deliveriesRouter } from "./routes/deliveries.js";
+import { metricsRouter } from "./routes/metrics.js";
 
 const logger = createLogger("api");
 
@@ -68,7 +69,7 @@ export function createApp(): AppHandle {
 
   const limiter: RateLimiter = createRateLimiter();
   app.use("/v1", requireApiKey, limiter.middleware);
-  app.use("/v1", eventsRouter, endpointsRouter, deliveriesRouter);
+  app.use("/v1", eventsRouter, endpointsRouter, deliveriesRouter, metricsRouter);
 
   app.use("/v1", (req, _res, next) => {
     next(new HttpError(404, `no route for ${req.method} /v1${req.url}`));

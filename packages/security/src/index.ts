@@ -6,6 +6,12 @@ export {
 } from "./secrets.js";
 
 export {
+  generateApiKey,
+  hashApiKey,
+  verifyApiKeyHash,
+} from "./apiKeys.js";
+
+export {
   assertPublicAddress,
   assertSafeTarget,
   createSafeLookup,

@@ -60,6 +60,41 @@ export interface DeliveryListParams {
   limit?: number;
 }
 
+export interface MetricPoint {
+  date: string;
+  events: number;
+  deliveries: number;
+  succeeded: number;
+  dead: number;
+  pending: number;
+}
+
+export interface MetricsResponse {
+  range: { days: number; from: string; to: string };
+  totals: {
+    events: number;
+    deliveries: number;
+    succeeded: number;
+    dead: number;
+    pending: number;
+    successRate: number;
+    attempts: number;
+    p50LatencyMs: number;
+    p95LatencyMs: number;
+    avgLatencyMs: number;
+    endpoints: number;
+    activeEndpoints: number;
+  };
+  series: MetricPoint[];
+  topFailingEndpoints: {
+    id: string;
+    url: string;
+    dead: number;
+    total: number;
+    failureRate: number;
+  }[];
+}
+
 function requireApiKey(apiKey: string): string {
   if (!apiKey) {
     throw new ApiError(
@@ -124,6 +159,51 @@ export async function listEndpoints(apiKey: string): Promise<Endpoint[]> {
   return body.endpoints;
 }
 
+export async function createEndpoint(
+  apiKey: string,
+  input: { url: string; eventTypes: string[] },
+): Promise<{ endpoint: Endpoint; secret: string }> {
+  return apiFetch<{ endpoint: Endpoint; secret: string }>(apiKey, "/endpoints", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export async function updateEndpoint(
+  apiKey: string,
+  id: string,
+  patch: { url?: string; eventTypes?: string[]; active?: boolean },
+): Promise<Endpoint> {
+  const body = await apiFetch<{ endpoint: Endpoint }>(
+    apiKey,
+    `/endpoints/${encodeURIComponent(id)}`,
+    { method: "PATCH", body: JSON.stringify(patch) },
+  );
+  return body.endpoint;
+}
+
+export async function rotateEndpointSecret(
+  apiKey: string,
+  id: string,
+): Promise<{ id: string; secret: string }> {
+  return apiFetch<{ id: string; secret: string }>(
+    apiKey,
+    `/endpoints/${encodeURIComponent(id)}/rotate-secret`,
+    { method: "POST" },
+  );
+}
+
+export async function replayDeadDeliveries(
+  apiKey: string,
+  endpointId: string,
+): Promise<{ replayed: number }> {
+  return apiFetch<{ replayed: number }>(
+    apiKey,
+    `/endpoints/${encodeURIComponent(endpointId)}/replay-dead`,
+    { method: "POST" },
+  );
+}
+
 export async function listDeliveries(
   apiKey: string,
   params: DeliveryListParams = {},
@@ -161,4 +241,11 @@ export async function replayDelivery(
     `/deliveries/${encodeURIComponent(id)}/replay`,
     { method: "POST" },
   );
+}
+
+export async function getMetrics(
+  apiKey: string,
+  days = 7,
+): Promise<MetricsResponse> {
+  return apiFetch<MetricsResponse>(apiKey, `/metrics?days=${days}`);
 }

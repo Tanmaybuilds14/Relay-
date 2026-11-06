@@ -14,8 +14,8 @@ import { deliveriesQueue } from "@relay/queue";
 
 /**
  * Full pipeline: HTTP ingest -> outbox -> relay fan-out -> BullMQ -> worker ->
- * signed webhook received. Runs against the built services in apps/*/dist and
- * tools/receiver/dist, which is what CI builds before this suite.
+ * signed webhook received. Runs against the built services in each app's dist
+ * directory and tools/receiver/dist, which is what CI builds before this suite.
  */
 
 const REPO_ROOT = path.resolve(
