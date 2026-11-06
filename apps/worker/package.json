@@ -1,0 +1,36 @@
+{
+  "name": "@relay/worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json --watch --preserveWatchOutput",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/index.js",
+    "test": "tsc -p tsconfig.json && node --test dist/test/sign.test.js dist/test/ssrf.test.js dist/test/deliver.e2e.test.js"
+  },
+  "dependencies": {
+    "@relay/config": "workspace:*",
+    "@relay/db": "workspace:*",
+    "@relay/observability": "workspace:*",
+    "@relay/queue": "workspace:*",
+    "@relay/security": "workspace:*",
+    "bullmq": "^5.0.0",
+    "ioredis": "^5.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "typescript": "^5"
+  }
+}
