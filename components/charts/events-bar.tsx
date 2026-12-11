@@ -45,7 +45,7 @@ export function EventsBarChart({ data }: { data: MetricPoint[] }) {
             allowDecimals={false}
           />
           <Tooltip
-            cursor={{ fill: "rgba(231,138,83,0.06)" }}
+            cursor={{ fill: "rgba(255,31,90,0.06)" }}
             labelFormatter={(value) => label(String(value))}
             contentStyle={{
               background: "var(--popover)",

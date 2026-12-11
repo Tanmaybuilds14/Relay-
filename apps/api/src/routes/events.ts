@@ -86,7 +86,7 @@ eventsRouter.post(
       parsed.data.payload,
       idempotencyKey,
     );
-    eventIngested.inc({ type: parsed.data.type });
+    eventIngested.inc();
 
     res.status(result.replay ? 200 : 202).json({
       id: result.id,

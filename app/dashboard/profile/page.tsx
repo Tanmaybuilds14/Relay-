@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BookOpen, KeyRound, ShieldCheck, UserRound } from "lucide-react";
 import { getAuthState } from "@/lib/auth";
+import { ensureRequestTime } from "@/lib/request-time";
 import { getWorkspace } from "@/lib/workspace";
 import { getMetrics, type MetricsResponse } from "@/lib/api";
 import { formatDate } from "@/lib/format";
@@ -44,6 +45,8 @@ export default function ProfilePage() {
 }
 
 async function Profile() {
+  await ensureRequestTime();
+
   const auth = await getAuthState();
   if (auth.kind === "anonymous") {
     redirect("/sign-in");
@@ -52,7 +55,7 @@ async function Profile() {
     return <AuthGate state={auth} />;
   }
 
-  const workspace = await getWorkspace();
+  const workspace = await getWorkspace(auth);
   if (!workspace) {
     return (
       <AuthGate

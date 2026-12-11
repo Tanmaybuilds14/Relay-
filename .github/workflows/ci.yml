@@ -67,12 +67,15 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+      - name: Lint
+        run: pnpm lint
+
       - name: Unit and integration tests
         run: |
           pnpm --filter @relay/api test
           pnpm --filter @relay/relay test
           pnpm --filter @relay/worker test
-          pnpm test
+          pnpm --filter @relay/receiver test
 
       - name: End-to-end pipeline
         run: pnpm test:e2e

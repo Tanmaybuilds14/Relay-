@@ -10,6 +10,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { GoogleButton } from "@/components/auth/google-button";
 
 function friendlyError(message: string): string {
   const code = message.match(/auth\/[a-z-]+/)?.[0] ?? "";
@@ -106,6 +107,16 @@ export function SignInForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
+      <GoogleButton config={config} enabled={enabled} label="Continue with Google" />
+
+      <div className="flex items-center gap-3">
+        <span className="h-px flex-1 bg-border" />
+        <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+          or sign in with email
+        </span>
+        <span className="h-px flex-1 bg-border" />
+      </div>
+
       <div className="space-y-2">
         <Label htmlFor="email">Email</Label>
         <Input

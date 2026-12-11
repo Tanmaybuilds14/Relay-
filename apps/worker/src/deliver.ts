@@ -41,6 +41,7 @@ interface DeliveryRow {
   previous_secret: string | null;
   active: boolean;
   api_version: string;
+  version: string;
 }
 
 interface AttemptOutcome {
@@ -79,7 +80,7 @@ function truncateError(message: string): string {
 
 async function loadDelivery(deliveryId: string): Promise<DeliveryRow | undefined> {
   const rows = await query<DeliveryRow>(
-    `SELECT d.id AS delivery_id, d.status::text AS status, d.attempt,
+         `SELECT d.id AS delivery_id, d.status::text AS status, d.attempt, d.xmin::text AS version,
             ev.id AS event_id, ev.type AS event_type, ev.payload AS event_payload, ev.created_at AS event_created_at,
             ep.id AS endpoint_id, ep.url, ep.secret, ep.previous_secret, ep.active, ep.api_version
        FROM deliveries d
@@ -89,6 +90,23 @@ async function loadDelivery(deliveryId: string): Promise<DeliveryRow | undefined
     [deliveryId],
   );
   return rows.rows[0];
+}
+
+/**
+ * Claims the delivery for this attempt. Two jobs for one delivery (a delayed retry
+ * plus a sweep, or a stalled job picked up again) would otherwise POST the webhook
+ * twice; only the writer whose version still matches proceeds.
+ *
+ * `xmin` is the row's version and changes on every update. A timestamp cannot do
+ * this job: Postgres keeps microseconds, a JavaScript Date keeps milliseconds, so
+ * the value read back would never match the stored one.
+ */
+async function claimDelivery(row: DeliveryRow): Promise<boolean> {
+  const claimed = await query(
+    "UPDATE deliveries SET updated_at = now() WHERE id = $1 AND status = 'pending' AND xmin::text = $2",
+    [row.delivery_id, row.version],
+  );
+  return (claimed.rowCount ?? 0) > 0;
 }
 
 function renderPayload(row: DeliveryRow): string {
@@ -142,8 +160,8 @@ async function attemptRequest(
       },
       (response) => {
         statusCode = response.statusCode ?? 0;
-        response.on("data", () => {
-          bodyBytes += 1;
+        response.on("data", (chunk: Buffer) => {
+          bodyBytes += chunk.length;
           if (bodyBytes > RESPONSE_BODY_LIMIT_BYTES) {
             response.destroy();
           }
@@ -191,7 +209,6 @@ type DeliveryDecision =
 async function recordAndClassify(
   row: DeliveryRow,
   outcome: AttemptOutcome,
-  probeHeld: boolean,
 ): Promise<DeliveryDecision> {
   const attemptNumber = row.attempt + 1;
   const code = outcome.statusCode;
@@ -303,6 +320,11 @@ export async function deliverOnce(job: Job<DeliveryJobData>, token: string | und
     return;
   }
 
+  if (!(await claimDelivery(row))) {
+    logger.info({ deliveryId }, "another job claimed this delivery; skipping");
+    return;
+  }
+
   if (!row.active) {
     await markDeadForSetupError(row, `endpoint ${row.endpoint_id} is inactive`, false);
     return;
@@ -388,11 +410,11 @@ export async function deliverOnce(job: Job<DeliveryJobData>, token: string | und
       result = { statusCode: null, elapsedMs: 0, errorMessage: truncateError(message) };
     }
 
-    const decision = await recordAndClassify(
-      row,
-      { statusCode: result.statusCode, latencyMs: result.elapsedMs, errorMessage: result.errorMessage },
-      probeHeld,
-    );
+    const decision = await recordAndClassify(row, {
+      statusCode: result.statusCode,
+      latencyMs: result.elapsedMs,
+      errorMessage: result.errorMessage,
+    });
 
     if (decision.action === "retry") {
       throw new Error(

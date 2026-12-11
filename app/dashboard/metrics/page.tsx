@@ -3,7 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowUpRight, ShieldCheck, Timer, TriangleAlert, Zap } from "lucide-react";
 import { getAuthState } from "@/lib/auth";
-import { ApiError, getMetrics } from "@/lib/api";
+import { ensureRequestTime } from "@/lib/request-time";
+import { ApiError, getMetrics, type MetricsResponse } from "@/lib/api";
 import { formatPercent, shortUrl } from "@/lib/format";
 import { AuthGate } from "@/components/dashboard/auth-gate";
 import { RangeLinks } from "@/components/dashboard/range-links";
@@ -44,6 +45,8 @@ async function Metrics({
 }: {
   searchParams: Promise<{ days?: string | string[] }>;
 }) {
+  await ensureRequestTime();
+
   const auth = await getAuthState();
   if (auth.kind === "anonymous") {
     redirect("/sign-in");
@@ -56,11 +59,22 @@ async function Metrics({
   const parsed = Number(Array.isArray(raw) ? raw[0] : raw);
   const days = Number.isInteger(parsed) && RANGES.has(parsed) ? parsed : 7;
 
+  let metrics: MetricsResponse;
   try {
-    const metrics = await getMetrics(auth.apiKey, days);
-    const totals = metrics.totals;
-
+    metrics = await getMetrics(auth.apiKey, days);
+  } catch (error) {
     return (
+      <ApiErrorPanel
+        message={
+          error instanceof ApiError ? error.message : "Failed to load metrics."
+        }
+      />
+    );
+  }
+
+  const totals = metrics.totals;
+
+  return (
       <div className="space-y-6">
         <PageHeader
           eyebrow="Metrics"
@@ -202,13 +216,4 @@ async function Metrics({
         </Card>
       </div>
     );
-  } catch (error) {
-    return (
-      <ApiErrorPanel
-        message={
-          error instanceof ApiError ? error.message : "Failed to load metrics."
-        }
-      />
-    );
-  }
 }

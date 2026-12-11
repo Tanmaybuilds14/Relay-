@@ -5,7 +5,6 @@ import {
   randomBytes,
 } from "node:crypto";
 import { env } from "@relay/config";
-import { error } from "node:console";
 
 const VERSION = "v1";
 const IV_BYTES = 12;

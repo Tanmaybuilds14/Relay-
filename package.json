@@ -18,6 +18,8 @@
     "dev:worker": "pnpm --filter @relay/worker dev",
     "dev:receiver": "pnpm --filter @relay/receiver dev",
     "receiver": "node tools/receiver/dist/index.js",
+    "test": "pnpm infra:up && pnpm -r --workspace-concurrency=1 --if-present test && node --test tests/pipeline.e2e.test.mjs",
+    "test:e2e": "node --test tests/pipeline.e2e.test.mjs",
     "typecheck:web": "tsc --noEmit",
     "typecheck:apps": "pnpm -r --if-present typecheck",
     "typecheck": "pnpm typecheck:web && pnpm typecheck:apps"

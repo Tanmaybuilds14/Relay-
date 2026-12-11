@@ -27,7 +27,7 @@ export function ReplayButton({ deliveryId }: { deliveryId: string }) {
       {state.message ? (
         <span
           className={`text-xs ${
-            state.ok ? "text-emerald-300" : "text-rose-300"
+            state.ok ? "text-success" : "text-destructive"
           }`}
         >
           {state.message}

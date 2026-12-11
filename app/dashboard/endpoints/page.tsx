@@ -3,7 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowUpRight, Radio, Webhook } from "lucide-react";
 import { getAuthState } from "@/lib/auth";
-import { ApiError, listEndpoints } from "@/lib/api";
+import { ensureRequestTime } from "@/lib/request-time";
+import { ApiError, listEndpoints, type Endpoint } from "@/lib/api";
 import { formatDate, shortUrl } from "@/lib/format";
 import { AuthGate } from "@/components/dashboard/auth-gate";
 import { EndpointActions } from "@/components/dashboard/endpoint-actions";
@@ -31,6 +32,8 @@ export default function EndpointsPage() {
 }
 
 async function Endpoints() {
+  await ensureRequestTime();
+
   const auth = await getAuthState();
   if (auth.kind === "anonymous") {
     redirect("/sign-in");
@@ -39,15 +42,26 @@ async function Endpoints() {
     return <AuthGate state={auth} />;
   }
 
+  let endpoints: Endpoint[];
   try {
-    const endpoints = await listEndpoints(auth.apiKey);
-    const active = endpoints.filter((endpoint) => endpoint.active).length;
-    const subscriptions = endpoints.reduce(
-      (sum, endpoint) => sum + endpoint.eventTypes.length,
-      0,
-    );
-
+    endpoints = await listEndpoints(auth.apiKey);
+  } catch (error) {
     return (
+      <ApiErrorPanel
+        message={
+          error instanceof ApiError ? error.message : "Failed to load endpoints."
+        }
+      />
+    );
+  }
+
+  const active = endpoints.filter((endpoint) => endpoint.active).length;
+  const subscriptions = endpoints.reduce(
+    (sum, endpoint) => sum + endpoint.eventTypes.length,
+    0,
+  );
+
+  return (
       <div className="space-y-5">
         <PageHeader
           eyebrow="Endpoints"
@@ -160,13 +174,4 @@ async function Endpoints() {
         </div>
       </div>
     );
-  } catch (error) {
-    return (
-      <ApiErrorPanel
-        message={
-          error instanceof ApiError ? error.message : "Failed to load endpoints."
-        }
-      />
-    );
-  }
 }

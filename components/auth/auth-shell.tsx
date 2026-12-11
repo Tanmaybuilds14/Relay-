@@ -18,7 +18,7 @@ export function AuthShell({
 }) {
   return (
     <div className="relative grid min-h-screen lg:grid-cols-[1.02fr_1fr]">
-      <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-border bg-[#0f0e10] p-10 lg:flex xl:p-14">
+      <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-border bg-sidebar p-10 lg:flex xl:p-14">
         <Aurora className="opacity-90" />
         <div className="bg-grid pointer-events-none absolute inset-0 opacity-40" />
 

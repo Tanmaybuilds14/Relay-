@@ -9,12 +9,12 @@ const rangeSchema = z.object({
 });
 
 interface EventDayRow {
-  day: Date;
+  day: string;
   events: number;
 }
 
 interface DeliveryDayRow {
-  day: Date;
+  day: string;
   total: number;
   succeeded: number;
   dead: number;
@@ -69,7 +69,8 @@ metricsRouter.get("/metrics", async (req, res) => {
   const [eventDays, deliveryDays, latency, failing, endpointCounts] =
     await Promise.all([
       query<EventDayRow>(
-        `SELECT date_trunc('day', created_at) AS day, count(*)::int AS events
+        `SELECT to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS day,
+                count(*)::int AS events
            FROM events
           WHERE producer_id = $1
             AND created_at >= now() - ($2 || ' days')::interval
@@ -78,7 +79,7 @@ metricsRouter.get("/metrics", async (req, res) => {
         [producer.id, days],
       ),
       query<DeliveryDayRow>(
-        `SELECT date_trunc('day', d.updated_at) AS day,
+        `SELECT to_char(d.updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS day,
                 count(*)::int AS total,
                 count(*) FILTER (WHERE d.status = 'succeeded')::int AS succeeded,
                 count(*) FILTER (WHERE d.status = 'dead')::int AS dead,
@@ -127,11 +128,13 @@ metricsRouter.get("/metrics", async (req, res) => {
       ),
     ]);
 
+  // The query already renders the UTC day, so the key and the fill loop below agree
+  // no matter which time zone the database session uses.
   const eventsByDay = new Map(
-    eventDays.rows.map((row) => [dayKey(row.day), row.events]),
+    eventDays.rows.map((row) => [row.day, row.events]),
   );
   const deliveriesByDay = new Map(
-    deliveryDays.rows.map((row) => [dayKey(row.day), row]),
+    deliveryDays.rows.map((row) => [row.day, row]),
   );
 
   // Fill empty days so the chart keeps a continuous time axis.

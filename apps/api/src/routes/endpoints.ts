@@ -61,6 +61,15 @@ async function checkUrl(url: string): Promise<void> {
   }
 }
 
+// A malformed id would reach Postgres as a uuid parameter and fail with 22P02,
+// which surfaces as a 500. Treat it as a missing endpoint, like the delivery routes do.
+function requireUuid(id: string): string {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+    throw notFound("endpoint not found");
+  }
+  return id;
+}
+
 async function loadScopedEndpoint(
   id: string,
   producerId: string,
@@ -112,12 +121,13 @@ endpointsRouter.post("/endpoints", async (req, res) => {
 
 endpointsRouter.get("/endpoints/:id", async (req, res) => {
   const producer = getProducer(req);
-  const row = await loadScopedEndpoint(req.params.id, producer.id);
+  const row = await loadScopedEndpoint(requireUuid(req.params.id), producer.id);
   res.json({ endpoint: serializeEndpoint(row) });
 });
 
 endpointsRouter.patch("/endpoints/:id", async (req, res) => {
   const producer = getProducer(req);
+  const id = requireUuid(req.params.id);
 
   const parsed = patchSchema.safeParse(req.body);
   if (!parsed.success) {
@@ -152,7 +162,7 @@ endpointsRouter.patch("/endpoints/:id", async (req, res) => {
 
   const updated = await query<EndpointRow>(
     `UPDATE endpoints SET ${fields.join(", ")} WHERE id = $1 AND producer_id = $2 RETURNING id, url, event_types, active, api_version, created_at`,
-    [req.params.id, producer.id, ...params],
+    [id, producer.id, ...params],
   );
   if (updated.rows.length === 0) {
     throw notFound("endpoint not found");
@@ -162,13 +172,14 @@ endpointsRouter.patch("/endpoints/:id", async (req, res) => {
 
 endpointsRouter.post("/endpoints/:id/rotate-secret", async (req, res) => {
   const producer = getProducer(req);
+  const id = requireUuid(req.params.id);
 
   const plaintext = generateEndpointSecret();
   const stored = encryptSecret(plaintext);
 
   const updated = await query<{ id: string }>(
     "UPDATE endpoints SET secret = $3, previous_secret = secret, previous_secret_set_at = now() WHERE id = $1 AND producer_id = $2 RETURNING id",
-    [req.params.id, producer.id, stored],
+    [id, producer.id, stored],
   );
   if (updated.rows.length === 0) {
     throw notFound("endpoint not found");
@@ -179,10 +190,11 @@ endpointsRouter.post("/endpoints/:id/rotate-secret", async (req, res) => {
 
 endpointsRouter.post("/endpoints/:id/replay-dead", async (req, res) => {
   const producer = getProducer(req);
+  const id = requireUuid(req.params.id);
 
   const endpoints = await query<{ id: string }>(
     "SELECT id FROM endpoints WHERE id = $1 AND producer_id = $2",
-    [req.params.id, producer.id],
+    [id, producer.id],
   );
   if (endpoints.rows.length === 0) {
     throw notFound("endpoint not found");

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { AlertTriangle, ArrowLeft } from "lucide-react";
 import type { AuthState } from "@/lib/auth";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Logo } from "@/components/visuals/logo";
@@ -49,13 +49,13 @@ export function AuthGate({
             </Alert>
 
             {unmapped ? (
-              <pre className="overflow-x-auto rounded-lg border border-border bg-[#0d0c0e] p-4 font-mono text-[11px] leading-relaxed text-muted-foreground">
+              <pre className="overflow-x-auto rounded-lg border border-border bg-background p-4 font-mono text-[11px] leading-relaxed text-muted-foreground">
 {`pnpm --filter @relay/api link-user -- \\
   --uid ${state.operator.uid} \\
   --producer <producer-uuid>`}
               </pre>
             ) : (
-              <pre className="overflow-x-auto rounded-lg border border-border bg-[#0d0c0e] p-4 font-mono text-[11px] leading-relaxed text-muted-foreground">
+              <pre className="overflow-x-auto rounded-lg border border-border bg-background p-4 font-mono text-[11px] leading-relaxed text-muted-foreground">
 {`# hosted auth
 FIREBASE_PROJECT_ID=your-firebase-project
 NEXT_PUBLIC_FIREBASE_API_KEY=...

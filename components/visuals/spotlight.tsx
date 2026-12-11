@@ -39,7 +39,7 @@ export function Spotlight({ className }: { className?: string }) {
       className={cn("pointer-events-none absolute inset-0", className)}
       style={{
         background:
-          "radial-gradient(560px circle at var(--spot-x, 50%) var(--spot-y, 12%), rgba(231,138,83,0.09), transparent 62%)",
+          "radial-gradient(560px circle at var(--spot-x, 50%) var(--spot-y, 12%), rgba(255,31,90,0.08), transparent 62%)",
       }}
     />
   );

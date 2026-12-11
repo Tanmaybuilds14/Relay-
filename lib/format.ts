@@ -41,7 +41,8 @@ export function relativeTime(value: string | Date): string {
   const formatter = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
   for (const [unit, size] of ranges) {
     if (Math.abs(seconds) >= size || unit === "second") {
-      return formatter.format(Math.round(seconds / size), unit);
+      // Truncate so 90 minutes reads "1 hour ago" rather than "2 hours ago".
+      return formatter.format(Math.trunc(seconds / size), unit);
     }
   }
   return "just now";

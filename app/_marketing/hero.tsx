@@ -1,14 +1,13 @@
 import Link from "next/link";
 import { ArrowRight, PlayCircle, ShieldCheck } from "lucide-react";
 import { AnimatedHeadline } from "@/components/visuals/animated-headline";
-import { Aurora } from "@/components/visuals/aurora";
 import { CountUp } from "@/components/visuals/count-up";
 import { DeliveryStream } from "@/components/visuals/delivery-stream";
 import { Magnetic } from "@/components/visuals/magnetic";
 import { Reveal } from "@/components/visuals/reveal";
-import { Spotlight } from "@/components/visuals/spotlight";
 import { TiltCard } from "@/components/visuals/tilt-card";
 import { Button } from "@/components/ui/button";
+import HalftoneNebula from "@/components/ui/halftone-nebula";
 
 const STATS = [
   { value: 99.99, decimals: 2, suffix: "%", label: "delivered, not dropped" },
@@ -20,11 +19,45 @@ const STATS = [
 export function Hero() {
   return (
     <section className="relative isolate overflow-hidden pt-32 pb-16 sm:pt-40">
-      <Aurora />
-      <div className="bg-grid mask-fade-b pointer-events-none absolute inset-0 opacity-50" />
-      <Spotlight />
-      <div className="relative mx-auto max-w-6xl px-5 sm:px-8">
-        <div className="text-center">
+      <HalftoneNebula
+        preset="crimson"
+        params={{
+          pixel: 5,
+          // Matches --background so the canvas edges melt into the page.
+          voidColor: "#050309",
+          density: 0.5,
+          threshold: 0.54,
+          softness: 0.5,
+          band: 0.48,
+          bandWidth: 0.34,
+          dotMin: 0.12,
+          dotMax: 0.54,
+          haze: 0.75,
+          stars: 0.8,
+          sparkles: 0,
+          planet: false,
+          vignette: 0.55,
+          grain: 0.02,
+          speed: 0.7,
+        }}
+        interactive={false}
+        height="auto"
+        className="absolute inset-0"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(5,3,9,0.82)_0%,rgba(5,3,9,0.58)_32%,rgba(5,3,9,0.22)_58%,rgba(5,3,9,0.04)_82%,transparent_100%)]"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-background/35 sm:bg-transparent"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-background to-transparent"
+      />
+      <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8">
+        <div className="max-w-3xl text-left">
           <Reveal>
             <span className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/[0.07] px-3 py-1 text-[11px] text-primary">
               <ShieldCheck className="size-3.5" />
@@ -33,7 +66,7 @@ export function Hero() {
           </Reveal>
 
           <AnimatedHeadline
-            className="mx-auto mt-7 max-w-4xl text-[2.65rem] font-semibold leading-[1.04] tracking-[-0.045em] sm:text-6xl lg:text-[4.6rem]"
+            className="mt-7 max-w-3xl text-[2.65rem] font-semibold leading-[1.04] tracking-[-0.045em] sm:text-6xl lg:text-[4.6rem]"
             words={[
               { text: "Webhooks" },
               { text: "that" },
@@ -44,7 +77,7 @@ export function Hero() {
           />
 
           <Reveal delay={0.18}>
-            <p className="mx-auto mt-6 max-w-2xl text-pretty text-sm leading-relaxed text-muted-foreground sm:text-base">
+            <p className="mt-6 max-w-xl text-pretty text-sm leading-relaxed text-muted-foreground sm:text-base">
               Relay ingests your events, fans them out to every subscribed
               endpoint, retries with jittered backoff, and keeps a replayable
               ledger of every attempt. So the only thing your team has to
@@ -53,7 +86,7 @@ export function Hero() {
           </Reveal>
 
           <Reveal delay={0.28}>
-            <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <div className="mt-9 flex flex-col items-start gap-3 sm:flex-row">
               <Magnetic>
                 <Button asChild size="lg" className="group glow-primary w-full sm:w-auto">
                   <Link href="/sign-up">
@@ -85,7 +118,7 @@ export function Hero() {
 
         <Reveal delay={0.42} className="mt-16 sm:mt-20">
           <div className="relative mx-auto max-w-4xl">
-            <div className="absolute -inset-x-10 -top-8 h-40 bg-[radial-gradient(ellipse_at_center,rgba(231,138,83,0.16),transparent_70%)] blur-2xl" />
+            <div className="absolute -inset-x-10 -top-8 h-40 bg-[radial-gradient(ellipse_at_center,rgba(255,31,90,0.12),transparent_70%)] blur-2xl" />
             <TiltCard className="relative">
               <DeliveryStream />
             </TiltCard>

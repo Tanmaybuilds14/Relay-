@@ -171,7 +171,7 @@ export function HowItWorks() {
 
         <Reveal delay={0.1}>
           <div className="relative">
-            <div className="absolute -inset-4 rounded-3xl bg-[radial-gradient(ellipse_at_top,rgba(231,138,83,0.10),transparent_65%)] blur-xl" />
+            <div className="absolute -inset-4 rounded-3xl bg-[radial-gradient(ellipse_at_top,rgba(255,31,90,0.10),transparent_65%)] blur-xl" />
             <div className="relative">
               <CodeTabs />
             </div>

@@ -10,7 +10,7 @@
     "start": "node dist/index.js",
     "seed": "node dist/scripts/seed.js",
     "link-user": "node dist/scripts/linkUser.js",
-    "test": "tsc -p tsconfig.json && node --test dist/test/events.test.js"
+    "test": "tsc -p tsconfig.json && node --test dist/test/events.test.js dist/test/api.e2e.test.js dist/test/deliveries.test.js dist/test/endpoints.test.js"
   },
   "dependencies": {
     "@relay/config": "workspace:*",

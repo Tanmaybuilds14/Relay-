@@ -133,8 +133,13 @@ test("worker retries failing endpoint to DLQ, then replay succeeds against healt
   try {
     await runE2eFlow();
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    throw new Error(`${message}\n--- worker/receiver stderr tail ---\n${workerStderrTail}`);
+    const details =
+      error instanceof Error
+        ? `${error.name}: ${error.message || "(empty message)"}\n${error.stack ?? ""}\ncause: ${String(
+            (error as { cause?: unknown }).cause,
+          )}`
+        : String(error);
+    throw new Error(`${details}\n--- worker/receiver stderr tail ---\n${workerStderrTail}`);
   }
 });
 
@@ -184,9 +189,6 @@ async function runE2eFlow(): Promise<void> {
 
   await deliveriesQueue.add("deliver", { deliveryId, v: 1 }, { jobId: deliveryId });
 
-  const parentUrl = new URL(process.env.DATABASE_URL ?? "");
-  console.log(`[diag] parent db host/target=${parentUrl.host}${parentUrl.pathname}`);
-
   const deadRow = await pollUntil("delivery becomes dead", async () => {
     const result = await query<{ status: string; attempt: number; attempts_count: number }>(
       `SELECT d.status::text AS status, d.attempt,
@@ -199,13 +201,6 @@ async function runE2eFlow(): Promise<void> {
     if (row && row.status === "dead") {
       return row;
     }
-    if (!row) {
-      console.log(`[diag] poll: NO ROW for delivery ${deliveryId}`);
-      return undefined;
-    }
-    console.log(
-      `[diag] poll: status=${row.status} attempt=${row.attempt} attempts_rows=${row.attempts_count}`,
-    );
     return undefined;
   }, 60_000, 400);
 
@@ -247,7 +242,7 @@ async function runE2eFlow(): Promise<void> {
   assert.equal(okRow.attempt, 1);
 
   const lastAttempt = await query<{ status_code: number | null }>(
-    "SELECT status_code FROM delivery_attempts WHERE delivery_id = $1 ORDER BY number DESC LIMIT 1",
+    "SELECT status_code FROM delivery_attempts WHERE delivery_id = $1 ORDER BY id DESC LIMIT 1",
     [deliveryId],
   );
   assert.equal(lastAttempt.rows[0]?.status_code, 200);

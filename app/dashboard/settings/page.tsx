@@ -10,6 +10,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { getAuthState } from "@/lib/auth";
+import { ensureRequestTime } from "@/lib/request-time";
 import { getWorkspace } from "@/lib/workspace";
 import { formatDate, maskKey } from "@/lib/format";
 import { AuthGate } from "@/components/dashboard/auth-gate";
@@ -41,6 +42,8 @@ export default function SettingsPage() {
 }
 
 async function Settings() {
+  await ensureRequestTime();
+
   const auth = await getAuthState();
   if (auth.kind === "anonymous") {
     redirect("/sign-in");
@@ -49,7 +52,7 @@ async function Settings() {
     return <AuthGate state={auth} />;
   }
 
-  const workspace = await getWorkspace();
+  const workspace = await getWorkspace(auth);
   if (!workspace) {
     return (
       <AuthGate
@@ -104,7 +107,7 @@ async function Settings() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-[#0d0c0e] px-3 py-2.5">
+            <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-background px-3 py-2.5">
               <code className="truncate font-mono text-[11px] text-foreground">
                 {maskKey(workspace.apiKey)}
               </code>
@@ -153,7 +156,7 @@ async function Settings() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
-            <div className="rounded-lg border border-border bg-[#0d0c0e] px-3 py-2.5 font-mono text-[11px] text-foreground">
+            <div className="rounded-lg border border-border bg-background px-3 py-2.5 font-mono text-[11px] text-foreground">
               {apiBase}
             </div>
             <div className="flex flex-wrap items-center gap-1.5">

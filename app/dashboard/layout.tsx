@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getAuthState } from "@/lib/auth";
+import { ensureRequestTime } from "@/lib/request-time";
 import { getWorkspace } from "@/lib/workspace";
 import { AuthGate } from "@/components/dashboard/auth-gate";
 import { Sidebar } from "@/components/dashboard/sidebar";
@@ -20,6 +21,9 @@ export default function DashboardLayout({
 }
 
 async function DashboardFrame({ children }: { children: React.ReactNode }) {
+  // The session cookie and the token's expiry clock only exist at request time.
+  await ensureRequestTime();
+
   const auth = await getAuthState();
   if (auth.kind === "anonymous") {
     redirect("/sign-in");
@@ -65,7 +69,7 @@ async function DashboardFrame({ children }: { children: React.ReactNode }) {
 function ShellSkeleton() {
   return (
     <div className="flex min-h-screen">
-      <div className="hidden w-64 border-r border-border bg-[#100f11] p-5 lg:block">
+      <div className="hidden w-64 border-r border-border bg-sidebar p-5 lg:block">
         <Skeleton className="h-8 w-24" />
         <Skeleton className="mt-8 h-16 w-full" />
         <div className="mt-8 space-y-2">

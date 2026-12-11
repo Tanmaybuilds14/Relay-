@@ -28,6 +28,10 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-border: var(--sidebar-border);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -46,39 +50,48 @@
   --color-brand: var(--primary);
 }
 
-/* Darkmatter — 21st.dev/serafimcloud (dark), extended with semantic + chart tokens. */
+/*
+ * Crimson sky — the palette of the halftone-nebula component on 21st.dev.
+ * Void #050309, dusk #3b1646, wine #5c0d31, crimson #c01245, hot #ff1f5a,
+ * star #f6e2e8. Kept with the existing 0.4rem radii and sans/serif stack.
+ */
 :root {
   color-scheme: dark;
-  --radius: 0.75rem;
+  --radius: 0.4rem;
 
-  --background: #121113;
-  --foreground: #c9c6c3;
-  --card: #161517;
-  --card-foreground: #e2dfdb;
-  --popover: #1a191b;
-  --popover-foreground: #f0ede9;
-  --primary: #e78a53;
-  --primary-foreground: #16110d;
-  --secondary: #5f8787;
-  --secondary-foreground: #eaf3f3;
-  --muted: #1c1b1d;
-  --muted-foreground: #918d88;
-  --accent: #262426;
-  --accent-foreground: #f2efeb;
-  --destructive: #d3615a;
-  --border: #262426;
-  --input: #2c2a2d;
-  --ring: #e78a53;
+  --background: #050309;
+  --foreground: #f6e2e8;
+  --card: #0b0710;
+  --card-foreground: #f8e9ef;
+  --popover: #0f0a14;
+  --popover-foreground: #fdf3f7;
+  --primary: #ff1f5a;
+  --primary-foreground: #12030a;
+  --secondary: #3b1646;
+  --secondary-foreground: #f3d6e4;
+  --muted: #120b16;
+  --muted-foreground: #a697a2;
+  --accent: #5c0d31;
+  --accent-foreground: #ffe5ee;
+  --destructive: #e06d72;
+  --border: #2a1723;
+  --input: #35202d;
+  --ring: #ff1f5a;
 
-  --success: #73b08a;
-  --warning: #d9b36c;
-  --info: #6f9fc4;
+  --success: #6cdda0;
+  --warning: #d8b874;
+  --info: #6fb9c4;
 
-  --chart-1: #e78a53;
-  --chart-2: #5f8787;
-  --chart-3: #d9b36c;
-  --chart-4: #8f7b63;
-  --chart-5: #6f9fc4;
+  --chart-1: #ff1f5a;
+  --chart-2: #ff8fab;
+  --chart-3: #c77dff;
+  --chart-4: #c01245;
+  --chart-5: #f6e2e8;
+
+  --sidebar: #070409;
+  --sidebar-foreground: #f6e2e8;
+  --sidebar-accent: #1d0f1a;
+  --sidebar-border: #2a1723;
 }
 
 * {
@@ -102,8 +115,8 @@ body {
 }
 
 ::selection {
-  background: rgb(231 138 83 / 0.28);
-  color: #fff7f0;
+  background: rgb(255 31 90 / 0.28);
+  color: #ffe9f0;
 }
 
 ::-webkit-scrollbar {
@@ -114,25 +127,25 @@ body {
   background: var(--background);
 }
 ::-webkit-scrollbar-thumb {
-  background: #302d2f;
+  background: #3a1d2b;
   border-radius: 999px;
   border: 2px solid var(--background);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #423d3f;
+  background: #5c0d31;
 }
 
 /* ---------- shared visual utilities ---------- */
 
 .bg-grid {
   background-image:
-    linear-gradient(to right, rgb(231 138 83 / 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(231 138 83 / 0.055) 1px, transparent 1px);
+    linear-gradient(to right, rgb(255 31 90 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 31 90 / 0.05) 1px, transparent 1px);
   background-size: 56px 56px;
 }
 
 .bg-dots {
-  background-image: radial-gradient(rgb(201 198 195 / 0.12) 1px, transparent 1px);
+  background-image: radial-gradient(rgb(255 31 90 / 0.16) 1.5px, transparent 1.5px);
   background-size: 22px 22px;
 }
 
@@ -149,7 +162,7 @@ body {
 }
 
 .text-gradient-warm {
-  background: linear-gradient(100deg, #f4e7db 0%, #e78a53 45%, #d9b36c 100%);
+  background: linear-gradient(100deg, #f6e2e8 0%, #ff1f5a 45%, #ff9ab5 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -157,8 +170,8 @@ body {
 
 .glow-primary {
   box-shadow:
-    0 0 0 1px rgb(231 138 83 / 0.18),
-    0 18px 60px -24px rgb(231 138 83 / 0.55);
+    0 0 0 1px rgb(255 31 90 / 0.20),
+    0 18px 60px -24px rgb(255 31 90 / 0.45);
 }
 
 .ring-hairline {
@@ -166,7 +179,7 @@ body {
 }
 
 .glass {
-  background: rgb(22 21 23 / 0.72);
+  background: rgb(11 7 16 / 0.72);
   backdrop-filter: blur(14px) saturate(120%);
 }
 

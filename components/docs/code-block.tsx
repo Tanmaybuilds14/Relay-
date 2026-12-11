@@ -30,7 +30,7 @@ export function CodeBlock({
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-xl border border-border bg-[#0d0c0e]",
+        "overflow-hidden rounded-xl border border-border bg-background",
         className,
       )}
     >
@@ -47,7 +47,7 @@ export function CodeBlock({
           {copied ? "copied" : "copy"}
         </button>
       </div>
-      <pre className="overflow-x-auto p-4 font-mono text-[11px] leading-relaxed text-[#d6d2ce] sm:text-xs">
+      <pre className="overflow-x-auto p-4 font-mono text-[11px] leading-relaxed text-foreground/90 sm:text-xs">
         <code>{code}</code>
       </pre>
     </div>

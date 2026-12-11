@@ -85,7 +85,7 @@ export function CodeTabs({ compact = false }: { compact?: boolean }) {
 
       {(Object.keys(SNIPPETS) as SnippetKey[]).map((key) => (
         <TabsContent key={key} value={key} className="mt-0">
-          <div className="relative overflow-hidden rounded-b-xl border border-border bg-[#0d0c0e]">
+          <div className="relative overflow-hidden rounded-b-xl border border-border bg-background">
             <button
               type="button"
               onClick={() => copy(key)}
@@ -101,7 +101,7 @@ export function CodeTabs({ compact = false }: { compact?: boolean }) {
             </button>
             <pre
               className={cn(
-                "overflow-x-auto p-5 font-mono text-[11px] leading-relaxed text-[#d6d2ce] sm:text-xs",
+                "overflow-x-auto p-5 font-mono text-[11px] leading-relaxed text-foreground/90 sm:text-xs",
                 compact ? "max-h-64" : "max-h-96",
               )}
             >

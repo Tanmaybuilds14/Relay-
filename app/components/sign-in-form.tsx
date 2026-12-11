@@ -135,7 +135,7 @@ export function SignInForm({
       </button>
 
       {!enabled ? (
-        <p className="text-xs leading-relaxed text-amber-300">
+        <p className="text-xs leading-relaxed text-warning">
           Firebase client configuration is incomplete. Set FIREBASE_PROJECT_ID and
           NEXT_PUBLIC_FIREBASE_API_KEY, NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN and
           NEXT_PUBLIC_FIREBASE_APP_ID, then restart the dashboard.
@@ -143,7 +143,7 @@ export function SignInForm({
       ) : null}
 
       {error ? (
-        <p role="alert" className="text-xs leading-relaxed text-rose-300">
+        <p role="alert" className="text-xs leading-relaxed text-destructive">
           {error}
         </p>
       ) : null}

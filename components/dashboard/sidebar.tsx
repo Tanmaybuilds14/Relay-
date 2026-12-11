@@ -11,7 +11,7 @@ export function Sidebar({
   producerId: string;
 }) {
   return (
-    <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-border bg-[#100f11] px-4 py-5 lg:flex">
+    <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-border bg-sidebar px-4 py-5 lg:flex">
       <div className="px-2">
         <Logo href="/dashboard" />
       </div>

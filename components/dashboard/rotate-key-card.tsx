@@ -43,7 +43,7 @@ export function RotateKeyCard({ rotatedAt }: { rotatedAt: string | null }) {
                 dashboard only stores an encrypted copy for server-side calls.
               </AlertDescription>
             </Alert>
-            <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-[#0d0c0e] px-3 py-2.5">
+            <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-background px-3 py-2.5">
               <code className="truncate font-mono text-[11px] text-foreground">
                 {state.secret}
               </code>

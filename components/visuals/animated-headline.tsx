@@ -54,7 +54,7 @@ export function AnimatedHeadline({
           className={cn(
             "mr-[0.24em] inline-block will-change-transform",
             word.accent &&
-              "font-serif italic text-gradient-warm [text-shadow:0_0_46px_rgba(231,138,83,0.22)]",
+              "font-serif italic text-gradient-warm [text-shadow:0_0_46px_rgba(255,31,90,0.24)]",
           )}
           style={{ opacity: 0 }}
         >

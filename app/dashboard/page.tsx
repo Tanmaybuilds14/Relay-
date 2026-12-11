@@ -12,11 +12,15 @@ import {
   Zap,
 } from "lucide-react";
 import { getAuthState } from "@/lib/auth";
+import { ensureRequestTime } from "@/lib/request-time";
 import {
   ApiError,
   getMetrics,
   listDeliveries,
   listEndpoints,
+  type Delivery,
+  type Endpoint,
+  type MetricsResponse,
 } from "@/lib/api";
 import { relativeTime, shortUrl } from "@/lib/format";
 import { AuthGate } from "@/components/dashboard/auth-gate";
@@ -58,6 +62,8 @@ export default function OverviewPage() {
 }
 
 async function Overview() {
+  await ensureRequestTime();
+
   const auth = await getAuthState();
   if (auth.kind === "anonymous") {
     redirect("/sign-in");
@@ -66,16 +72,34 @@ async function Overview() {
     return <AuthGate state={auth} />;
   }
 
+  let loaded: {
+    metrics: MetricsResponse;
+    endpoints: Endpoint[];
+    deliveries: Delivery[];
+  };
   try {
     const [metrics, endpoints, deliveries] = await Promise.all([
       getMetrics(auth.apiKey, 7),
       listEndpoints(auth.apiKey),
       listDeliveries(auth.apiKey, { limit: 100 }),
     ]);
-
-    const activeEndpoints = endpoints.filter((endpoint) => endpoint.active).length;
-
+    loaded = { metrics, endpoints, deliveries };
+  } catch (error) {
     return (
+      <ApiErrorPanel
+        message={
+          error instanceof ApiError
+            ? error.message
+            : "Failed to load the dashboard."
+        }
+      />
+    );
+  }
+
+  const { metrics, endpoints, deliveries } = loaded;
+  const activeEndpoints = endpoints.filter((endpoint) => endpoint.active).length;
+
+  return (
       <div className="space-y-6">
         <PageHeader
           eyebrow="Overview"
@@ -161,7 +185,7 @@ async function Overview() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
-              <pre className="overflow-x-auto rounded-lg border border-border bg-[#0d0c0e] p-3 font-mono text-[10px] leading-relaxed text-muted-foreground">
+              <pre className="overflow-x-auto rounded-lg border border-border bg-background p-3 font-mono text-[10px] leading-relaxed text-muted-foreground">
                 <code>{QUICKSTART}</code>
               </pre>
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -271,15 +295,4 @@ async function Overview() {
         </div>
       </div>
     );
-  } catch (error) {
-    return (
-      <ApiErrorPanel
-        message={
-          error instanceof ApiError
-            ? error.message
-            : "Failed to load the dashboard."
-        }
-      />
-    );
-  }
 }

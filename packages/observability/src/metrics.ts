@@ -10,10 +10,11 @@ export const registry = new Registry();
 
 collectDefaultMetrics({ register: registry });
 
-export const eventIngested = new Counter<"type">({
+// Deliberately unlabelled: the event type is caller-supplied, so a label would add a
+// new time series for every value and never free it.
+export const eventIngested = new Counter({
   name: "relay_events_ingested_total",
   help: "Events accepted by the ingestion API",
-  labelNames: ["type"],
   registers: [registry],
 });
 

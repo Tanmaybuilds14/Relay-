@@ -96,11 +96,11 @@ export function DeliveryStream() {
   }, [reduce]);
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-border bg-card/90 shadow-[0_40px_140px_-60px_rgba(231,138,83,0.55)] backdrop-blur-xl">
+    <div className="relative overflow-hidden rounded-2xl border border-border bg-card/90 shadow-[0_40px_140px_-60px_rgba(255,31,90,0.35)] backdrop-blur-xl">
       <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
         <div className="flex items-center gap-2">
-          <span className="size-2.5 rounded-full bg-[#3a3436]" />
-          <span className="size-2.5 rounded-full bg-[#4a3a30]" />
+          <span className="size-2.5 rounded-full bg-border" />
+          <span className="size-2.5 rounded-full bg-secondary" />
           <span className="size-2.5 rounded-full bg-primary/70" />
           <span className="ml-3 font-mono text-[11px] text-muted-foreground">
             relay / live deliveries
@@ -135,7 +135,7 @@ export function DeliveryStream() {
               key={row.event}
               animate={
                 isActive
-                  ? { backgroundColor: "rgba(231,138,83,0.06)" }
+                  ? { backgroundColor: "rgba(255,31,90,0.07)" }
                   : { backgroundColor: "rgba(0,0,0,0)" }
               }
               transition={{ duration: 0.6 }}

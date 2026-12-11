@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, Clock, RotateCcw } from "lucide-react";
 import { getAuthState } from "@/lib/auth";
+import { ensureRequestTime } from "@/lib/request-time";
 import { ApiError, getDelivery, type DeliveryDetail } from "@/lib/api";
 import { formatDateTime, shortUrl } from "@/lib/format";
 import { AuthGate } from "@/components/dashboard/auth-gate";
@@ -49,6 +50,8 @@ export default function DeliveryDetailPage({
 }
 
 async function Detail({ params }: { params: Promise<{ id: string }> }) {
+  await ensureRequestTime();
+
   const auth = await getAuthState();
   if (auth.kind === "anonymous") {
     redirect("/sign-in");

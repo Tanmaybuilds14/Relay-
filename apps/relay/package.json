@@ -18,7 +18,7 @@
     "dev": "tsc -p tsconfig.json --watch --preserveWatchOutput",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "start": "node dist/index.js",
-    "test": "tsc -p tsconfig.json && node --test dist/test/fanout.test.js"
+    "test": "tsc -p tsconfig.json && node --test dist/test/fanout.test.js dist/test/relay.e2e.test.js dist/test/retention.test.js dist/test/secretCleanup.test.js dist/test/sweeper.test.js"
   },
   "dependencies": {
     "@relay/config": "workspace:*",

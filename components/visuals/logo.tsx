@@ -15,7 +15,7 @@ export function Logo({
       href={href}
       className={cn("group inline-flex items-center gap-2.5", className)}
     >
-      <span className="relative grid size-8 place-items-center rounded-lg border border-primary/30 bg-primary/10 text-primary shadow-[0_0_24px_-8px_rgba(231,138,83,0.6)]">
+      <span className="relative grid size-8 place-items-center rounded-lg border border-primary/30 bg-primary/10 text-primary shadow-[0_0_24px_-8px_rgba(255,31,90,0.55)]">
         <svg
           viewBox="0 0 24 24"
           fill="none"

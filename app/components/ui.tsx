@@ -76,11 +76,11 @@ export function Stat({
 }) {
   const toneClass =
     tone === "good"
-      ? "text-emerald-300"
+      ? "text-success"
       : tone === "warn"
-        ? "text-amber-300"
+        ? "text-warning"
         : tone === "bad"
-          ? "text-rose-300"
+          ? "text-destructive"
           : "text-ink";
 
   return (
@@ -93,9 +93,9 @@ export function Stat({
 }
 
 const STATUS_STYLES: Record<string, string> = {
-  pending: "border-amber-400/30 bg-amber-400/10 text-amber-200",
-  succeeded: "border-emerald-400/30 bg-emerald-400/10 text-emerald-200",
-  dead: "border-rose-400/30 bg-rose-400/10 text-rose-200",
+  pending: "border-warning/30 bg-warning/10 text-warning",
+  succeeded: "border-success/30 bg-success/10 text-success",
+  dead: "border-destructive/30 bg-destructive/10 text-destructive",
 };
 
 export function StatusBadge({ status }: { status: string }) {
@@ -115,7 +115,7 @@ export function ActiveBadge({ active }: { active: boolean }) {
     <span
       className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${
         active
-          ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-200"
+          ? "border-success/30 bg-success/10 text-success"
           : "border-line bg-raised text-muted"
       }`}
     >
@@ -200,7 +200,7 @@ export function ApiErrorPanel({ message }: { message: string }) {
   return (
     <Card title="Could not reach the Relay API">
       <div className="space-y-3 px-5 py-5 text-sm leading-relaxed text-muted">
-        <p className="font-mono text-xs text-rose-300">{message}</p>
+        <p className="font-mono text-xs text-destructive">{message}</p>
         <p>
           Start the API with{" "}
           <span className="font-mono text-ink">pnpm dev:api</span> and check that{" "}

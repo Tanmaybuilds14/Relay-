@@ -7,6 +7,7 @@ import {
   hashApiKey,
 } from "@relay/security";
 import { getAuthState } from "./auth";
+import type { AuthState } from "./auth";
 import type { Operator } from "./auth-core";
 
 export interface Workspace {
@@ -24,7 +25,7 @@ interface WorkspaceRow {
   name: string;
   created_at: Date;
   api_key_rotated_at: Date | null;
-  api_keys: string;
+  operator_count: number;
 }
 
 /**
@@ -34,8 +35,11 @@ interface WorkspaceRow {
  * operator is scoped by looking up the hash of RELAY_API_KEY, so there is exactly
  * one query path per mode and never a client-supplied producer id.
  */
-export async function getWorkspace(): Promise<Workspace | null> {
-  const auth = await getAuthState();
+export async function getWorkspace(
+  state?: AuthState,
+): Promise<Workspace | null> {
+  // Pages already resolved the session; passing it avoids a second token check.
+  const auth = state ?? (await getAuthState());
   if (auth.kind !== "ready") {
     return null;
   }
@@ -44,14 +48,14 @@ export async function getWorkspace(): Promise<Workspace | null> {
     auth.operator.mode === "local-dev"
       ? await query<WorkspaceRow>(
           `SELECT p.id, p.name, p.created_at, p.api_key_rotated_at,
-                  (SELECT count(*)::int FROM producer_users pu WHERE pu.producer_id = p.id) AS api_keys
+                  (SELECT count(*)::int FROM producer_users pu WHERE pu.producer_id = p.id) AS operator_count
              FROM producers p
             WHERE p.api_key_hash = $1`,
           [hashApiKey(auth.apiKey)],
         )
       : await query<WorkspaceRow>(
           `SELECT p.id, p.name, p.created_at, p.api_key_rotated_at,
-                  (SELECT count(*)::int FROM producer_users pu WHERE pu.producer_id = p.id) AS api_keys
+                  (SELECT count(*)::int FROM producer_users pu WHERE pu.producer_id = p.id) AS operator_count
              FROM producer_users pu
              JOIN producers p ON p.id = pu.producer_id
             WHERE pu.firebase_uid = $1`,
@@ -70,7 +74,7 @@ export async function getWorkspace(): Promise<Workspace | null> {
     apiKeyRotatedAt: row.api_key_rotated_at?.toISOString() ?? null,
     createdAt: row.created_at.toISOString(),
     operator: auth.operator,
-    operators: Number(row.api_keys ?? 0),
+    operators: Number(row.operator_count ?? 0),
   };
 }
 
@@ -97,6 +101,11 @@ export async function rotateApiKeyForWorkspace(): Promise<{
   if (!workspace) {
     throw new Error("No workspace is available for this session.");
   }
+  if (workspace.operator.mode === "local-dev") {
+    throw new Error(
+      "The local development operator authenticates with RELAY_API_KEY, so the dashboard cannot rotate its key. Update RELAY_API_KEY in .env instead.",
+    );
+  }
 
   const apiKey = generateApiKey();
   const encrypted = encryptSecret(apiKey);
@@ -115,6 +124,8 @@ export async function rotateApiKeyForWorkspace(): Promise<{
 
   return { apiKey, rotatedAt: rotatedAt.toISOString() };
 }
+
+class MappingRaceError extends Error {}
 
 /**
  * Creates a producer for a newly verified Firebase user and stores the encrypted
@@ -136,24 +147,44 @@ export async function provisionProducerForUser(input: {
   const apiKey = generateApiKey();
   const encrypted = encryptSecret(apiKey);
 
-  return withTransaction(async (client) => {
-    const producer = await client.query<{ id: string }>(
-      `INSERT INTO producers (name, api_key_hash, api_key_rotated_at)
-       VALUES ($1, $2, now())
-       RETURNING id`,
-      [input.name, hashApiKey(apiKey)],
-    );
-    const producerId = producer.rows[0].id;
+  try {
+    return await withTransaction(async (client) => {
+      const producer = await client.query<{ id: string }>(
+        `INSERT INTO producers (name, api_key_hash, api_key_rotated_at)
+         VALUES ($1, $2, now())
+         RETURNING id`,
+        [input.name, hashApiKey(apiKey)],
+      );
+      const producerId = producer.rows[0].id;
 
-    await client.query(
-      `INSERT INTO producer_users (firebase_uid, producer_id, api_key_encrypted)
-       VALUES ($1, $2, $3)
-       ON CONFLICT (firebase_uid) DO NOTHING`,
-      [input.uid, producerId, encrypted],
-    );
+      // A concurrent sign-up can claim the uid first. The insert then adds no row,
+      // so throw to roll back and drop the producer this transaction just created.
+      const linked = await client.query(
+        `INSERT INTO producer_users (firebase_uid, producer_id, api_key_encrypted)
+         VALUES ($1, $2, $3)
+         ON CONFLICT (firebase_uid) DO NOTHING`,
+        [input.uid, producerId, encrypted],
+      );
+      if (linked.rowCount === 0) {
+        throw new MappingRaceError();
+      }
 
-    return { producerId, created: true };
-  });
+      return { producerId, created: true };
+    });
+  } catch (error) {
+    if (!(error instanceof MappingRaceError)) {
+      throw error;
+    }
+    const rows = await query<{ producer_id: string }>(
+      "SELECT producer_id FROM producer_users WHERE firebase_uid = $1",
+      [input.uid],
+    );
+    const winner = rows.rows[0];
+    if (!winner) {
+      throw error;
+    }
+    return { producerId: winner.producer_id, created: false };
+  }
 }
 
 /** Verifies a stored key can still be decrypted (used by the profile diagnostics). */

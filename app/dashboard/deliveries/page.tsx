@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowRight, X } from "lucide-react";
 import { getAuthState } from "@/lib/auth";
+import { ensureRequestTime } from "@/lib/request-time";
 import {
   ApiError,
   listDeliveries,
@@ -58,6 +59,8 @@ export default function DeliveriesPage({
 }
 
 async function Deliveries({ searchParams }: { searchParams: Promise<DeliveriesSearch> }) {
+  await ensureRequestTime();
+
   const auth = await getAuthState();
   if (auth.kind === "anonymous") {
     redirect("/sign-in");
@@ -70,16 +73,29 @@ async function Deliveries({ searchParams }: { searchParams: Promise<DeliveriesSe
   const status = parseStatus(params.status);
   const endpointId = parseEndpoint(params.endpointId);
 
+  let all: Delivery[];
   try {
-    const all = await listDeliveries(auth.apiKey, { limit: 100 });
-    const scoped = endpointId
-      ? all.filter((delivery) => delivery.endpointId === endpointId)
-      : all;
-    const deliveries: Delivery[] = status
-      ? scoped.filter((delivery) => delivery.status === status)
-      : scoped;
+    all = await listDeliveries(auth.apiKey, { limit: 100 });
+  } catch (error) {
+    return (
+      <ApiErrorPanel
+        message={
+          error instanceof ApiError
+            ? error.message
+            : "Failed to load deliveries."
+        }
+      />
+    );
+  }
 
-    const counts = scoped.reduce(
+  const scoped = endpointId
+    ? all.filter((delivery) => delivery.endpointId === endpointId)
+    : all;
+  const deliveries: Delivery[] = status
+    ? scoped.filter((delivery) => delivery.status === status)
+    : scoped;
+
+  const counts = scoped.reduce(
       (accumulator, delivery) => {
         accumulator[delivery.status] += 1;
         return accumulator;
@@ -173,15 +189,4 @@ async function Deliveries({ searchParams }: { searchParams: Promise<DeliveriesSe
         </p>
       </div>
     );
-  } catch (error) {
-    return (
-      <ApiErrorPanel
-        message={
-          error instanceof ApiError
-            ? error.message
-            : "Failed to load deliveries."
-        }
-      />
-    );
-  }
 }

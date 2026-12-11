@@ -9,9 +9,10 @@ import { generateApiKey, hashApiKey } from "../lib/apiKeys.js";
  *   pnpm --filter @relay/api link-user -- --uid <firebase uid> --producer <producer uuid>
  *
  * The producer gets a fresh API key: its hash goes to `producers.api_key_hash` (the
- * API still authenticates with hashes only) and the encrypted plaintext goes to
- * `producer_users` so the dashboard can call the API as that producer. Neither value
- * is printed; re-run with another uid to grant a second operator access.
+ * API still authenticates with hashes only) and the encrypted plaintext goes to every
+ * `producer_users` row of that producer, so all its operators call the API with the
+ * current key. Neither value is printed; re-run with another uid to grant a second
+ * operator access.
  */
 
 function argument(name: string): string | undefined {
@@ -38,7 +39,7 @@ async function main(): Promise<void> {
 
   const producerName = await withTransaction(async (client) => {
     const producer = await client.query<{ name: string }>(
-      "UPDATE producers SET api_key_hash = $2 WHERE id = $1 RETURNING name",
+      "UPDATE producers SET api_key_hash = $2, api_key_rotated_at = now() WHERE id = $1 RETURNING name",
       [producerId, hashApiKey(apiKey)],
     );
     if (producer.rows.length === 0) {
@@ -52,6 +53,13 @@ async function main(): Promise<void> {
        DO UPDATE SET producer_id = EXCLUDED.producer_id,
                      api_key_encrypted = EXCLUDED.api_key_encrypted`,
       [uid, producerId, encrypted],
+    );
+
+    // The key just changed for the whole producer, so every other operator needs
+    // the new ciphertext; otherwise their dashboard keeps a key that no longer works.
+    await client.query(
+      "UPDATE producer_users SET api_key_encrypted = $2 WHERE producer_id = $1 AND firebase_uid <> $3",
+      [producerId, encrypted, uid],
     );
 
     return producer.rows[0].name;
