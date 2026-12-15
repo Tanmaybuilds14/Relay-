@@ -30,6 +30,11 @@ out/
 # vercel
 .vercel
 
+# cloudflare / open-next
+.open-next/
+.wrangler/
+.dev.vars*
+
 # typescript
 next-env.d.ts
 
